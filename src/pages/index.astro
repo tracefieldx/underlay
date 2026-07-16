@@ -1,93 +1,85 @@
 ---
-const title = "UNDERLAY — The Invisible Systems Atlas";
-const description =
-  "An interactive editorial atlas that makes invisible systems visible.";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const page = {
+  title: "UNDERLAY — The Invisible Systems Atlas",
+  description:
+    "An interactive editorial atlas that makes invisible systems visible.",
+};
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="description" content={description} />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="theme-color" content="#0b0d10" />
-    <title>{title}</title>
-  </head>
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  theme="surface"
+>
+  <main id="main-content" class="home-shell">
+    <header class="identity">
+      <span class="wordmark">UNDERLAY</span>
+      <span class="index">SYSTEM 001</span>
+    </header>
 
-  <body>
-    <main>
-      <header class="identity">
-        <span class="wordmark">UNDERLAY</span>
-        <span class="index">SYSTEM 001</span>
-      </header>
+    <section class="statement" aria-labelledby="page-title">
+      <p class="kicker">The Invisible Systems Atlas</p>
 
-      <section class="statement" aria-labelledby="page-title">
-        <p class="kicker">The Invisible Systems Atlas</p>
-        <h1 id="page-title">The systems beneath ordinary life.</h1>
-        <p class="introduction">
-          Every simple action rests on a hidden network of machines,
-          institutions, labor, and decisions.
-        </p>
-      </section>
+      <h1 id="page-title">
+        The systems beneath ordinary life.
+      </h1>
 
-      <footer class="status">
-        <span class="status-dot" aria-hidden="true"></span>
-        Foundation active
-      </footer>
-    </main>
-  </body>
-</html>
+      <p class="introduction">
+        Every simple action rests on a hidden network of machines,
+        institutions, labor, and decisions.
+      </p>
+    </section>
+
+    <footer class="status">
+      <span class="status-dot" aria-hidden="true"></span>
+      Foundation active
+    </footer>
+  </main>
+</BaseLayout>
 
 <style>
-  :global(*) {
-    box-sizing: border-box;
-  }
-
-  :global(html) {
-    background: #0b0d10;
-    color: #f1eee7;
-    font-family: Arial, Helvetica, sans-serif;
-  }
-
-  :global(body) {
-    margin: 0;
-    min-width: 320px;
-  }
-
-  main {
+  .home-shell {
     display: grid;
+    width: min(100%, var(--content-max));
     min-height: 100vh;
     min-height: 100svh;
+    margin-inline: auto;
     grid-template-rows: auto 1fr auto;
-    padding: clamp(1.5rem, 4vw, 4rem);
+    padding: var(--page-gutter);
   }
 
   .identity {
     display: flex;
     justify-content: space-between;
+    gap: var(--space-4);
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
 
   .wordmark {
+    font-family: var(--font-body);
     font-weight: 700;
   }
 
   .index,
   .status {
-    color: #9b9d99;
+    color: var(--color-text-muted);
   }
 
   .statement {
     align-self: center;
-    max-width: 70rem;
-    padding-block: 5rem;
+    max-width: 74rem;
+    padding-block: var(--space-24);
   }
 
   .kicker {
-    margin: 0 0 1.5rem;
-    color: #ff5a36;
+    margin-bottom: var(--space-6);
+    color: var(--color-signal);
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -95,9 +87,9 @@ const description =
 
   h1 {
     max-width: 12ch;
-    margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(3rem, 9vw, 8rem);
+    margin-bottom: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.25rem, 9vw, 8rem);
     font-weight: 400;
     letter-spacing: -0.055em;
     line-height: 0.9;
@@ -105,17 +97,18 @@ const description =
 
   .introduction {
     max-width: 38rem;
-    margin: 2rem 0 0;
-    color: #b7b8b4;
+    margin: var(--space-8) 0 0;
+    color: var(--color-text-muted);
     font-size: clamp(1rem, 2vw, 1.25rem);
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   .status {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
-    font-size: 0.72rem;
+    gap: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
@@ -124,20 +117,14 @@ const description =
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 50%;
-    background: #ff5a36;
-    box-shadow: 0 0 1rem rgb(255 90 54 / 70%);
-    animation: pulse 2s ease-in-out infinite;
+    background: var(--color-signal);
+    box-shadow: 0 0 1rem rgb(255 90 54 / 55%);
+    animation: status-pulse 2s ease-in-out infinite;
   }
 
-  @keyframes pulse {
+  @keyframes status-pulse {
     50% {
       opacity: 0.35;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .status-dot {
-      animation: none;
     }
   }
 </style>
