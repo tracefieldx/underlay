@@ -24,6 +24,12 @@ const chapters = [
     label: "Authorization",
     thread: "financial",
   },
+    {
+    id: "order-splits",
+    number: "04",
+    label: "Fan-out",
+    thread: "physical",
+  },
 ];
 ---
 
@@ -57,7 +63,7 @@ const chapters = [
     </ol>
 
     <p class="chapter-nav__status">
-      <strong>03</strong>
+      <strong>04</strong>
       <span>/ 07 mapped</span>
     </p>
   </div>
@@ -178,8 +184,12 @@ const chapters = [
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     list-style: none;
+  }
+
+  .chapter-nav a[data-thread="physical"] {
+    --thread-color: #d96a45;
   }
 
   .chapter-nav li {
@@ -255,7 +265,8 @@ const chapters = [
   :global(#investigation-opening),
   :global(#signal-leaves),
   :global(#merchant-reconstruction),
-  :global(#payment-authorization) {
+  :global(#payment-authorization),
+  :global(#order-splits) {
     scroll-margin-top: 5.5rem;
   }
 
@@ -303,7 +314,8 @@ const chapters = [
     :global(#investigation-opening),
     :global(#signal-leaves),
     :global(#merchant-reconstruction),
-    :global(#payment-authorization) {
+    :global(#payment-authorization),
+    :global(#order-splits) {
       scroll-margin-top: 7rem;
     }
   }

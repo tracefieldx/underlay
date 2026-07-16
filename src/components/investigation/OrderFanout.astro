@@ -1,0 +1,812 @@
+---
+const branches = [
+  {
+    id: "inventory",
+    number: "01",
+    name: "Inventory",
+    brief: "Protect sellable stock",
+    owner: "Inventory service",
+    timing: "Seconds",
+    output: "available → committed",
+    description:
+      "The item may move from sellable inventory into a committed or equivalent state so competing orders do not rely on the same unit. State names vary by platform.",
+  },
+  {
+    id: "fulfillment",
+    number: "02",
+    name: "Fulfillment",
+    brief: "Create operational work",
+    owner: "Fulfillment orchestration",
+    timing: "Seconds–minutes",
+    output: "fulfillment_order → open",
+    description:
+      "Line items can become one or more fulfillment records, often grouped by the location expected to perform the work.",
+  },
+  {
+    id: "customer",
+    number: "03",
+    name: "Customer",
+    brief: "Acknowledge the purchase",
+    owner: "Notification service",
+    timing: "Seconds–minutes",
+    output: "confirmation → queued",
+    description:
+      "An order acknowledgement or payment receipt may be queued when the merchant’s workflow and communication settings require one.",
+  },
+  {
+    id: "finance",
+    number: "04",
+    name: "Finance",
+    brief: "Continue payment accounting",
+    owner: "Payments or ledger service",
+    timing: "Immediate–days",
+    output: "capture_state → pending",
+    description:
+      "The approved authorization may continue into capture, accounting, tax, or reconciliation work. These stages do not necessarily finish together.",
+  },
+  {
+    id: "events",
+    number: "05",
+    name: "Events",
+    brief: "Notify connected systems",
+    owner: "Event or webhook pipeline",
+    timing: "Immediate–batch",
+    output: "order.created → subscribers",
+    description:
+      "An order event can notify other systems that something changed. Subscribers may react immediately, retry later, or process the event in batches.",
+  },
+];
+---
+
+<section
+  id="order-splits"
+  class="order-fanout"
+  data-order-fanout
+  data-active-branch="inventory"
+  aria-labelledby="fanout-title"
+>
+  <div class="order-fanout__inner">
+    <header class="chapter-intro">
+      <div class="chapter-intro__meta">
+        <span>Chapter 04</span>
+        <span>Operational fan-out</span>
+      </div>
+
+      <div>
+        <p class="eyebrow">One action, several queues</p>
+        <h2 id="fanout-title">The order splits.</h2>
+      </div>
+
+      <p class="chapter-intro__lead">
+        A single customer-facing order can become several records owned by
+        different systems. They share an origin, but they do not necessarily
+        move at the same speed.
+      </p>
+    </header>
+
+    <section class="dispatch-model" aria-labelledby="dispatch-heading">
+      <div class="model-heading">
+        <span id="dispatch-heading">Order dispatch / Illustrative model</span>
+        <span>05 possible workstreams</span>
+      </div>
+
+      <div class="fanout-map">
+        <article class="order-source">
+          <div class="order-source__status">
+            <span aria-hidden="true"></span>
+            Accepted order
+          </div>
+
+          <p>Merchant record</p>
+          <h3>ORDER_DEMO_001</h3>
+
+          <dl>
+            <div>
+              <dt>Line items</dt>
+              <dd>01</dd>
+            </div>
+            <div>
+              <dt>Quantity</dt>
+              <dd>01</dd>
+            </div>
+            <div>
+              <dt>Authorization</dt>
+              <dd>Approved</dd>
+            </div>
+            <div>
+              <dt>Fulfillment</dt>
+              <dd>Unassigned</dd>
+            </div>
+          </dl>
+        </article>
+
+        <div class="branch-list" aria-label="Order workstreams">
+          {
+            branches.map((branch, index) => (
+              <button
+                type="button"
+                class="branch-button"
+                data-branch-button={branch.id}
+                data-branch-name={branch.name}
+                data-branch-owner={branch.owner}
+                data-branch-timing={branch.timing}
+                data-branch-output={branch.output}
+                data-branch-description={branch.description}
+                data-thread={branch.id}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                <span class="branch-button__number">
+                  {branch.number}
+                </span>
+
+                <span class="branch-button__copy">
+                  <strong>{branch.name}</strong>
+                  <small>{branch.brief}</small>
+                </span>
+
+                <span aria-hidden="true">→</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <section
+        class="branch-inspector"
+        aria-labelledby="branch-inspector-title"
+      >
+        <div
+          class="branch-inspector__copy"
+          data-branch-announcement
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <p>Selected workstream</p>
+          <h3 id="branch-inspector-title" data-selected-branch>
+            Inventory
+          </h3>
+          <span data-selected-description>
+            The item may move from sellable inventory into a committed or
+            equivalent state so competing orders do not rely on the same
+            unit. State names vary by platform.
+          </span>
+        </div>
+
+        <dl class="branch-inspector__meta">
+          <div>
+            <dt>Likely owner</dt>
+            <dd data-selected-owner>Inventory service</dd>
+          </div>
+          <div>
+            <dt>Illustrative timing</dt>
+            <dd data-selected-timing>Seconds</dd>
+          </div>
+          <div>
+            <dt>Example output</dt>
+            <dd data-selected-output>available → committed</dd>
+          </div>
+        </dl>
+      </section>
+    </section>
+
+    <aside class="pattern-note">
+      <div>
+        <p>Evidence status</p>
+        <h3>Common fan-out, implementation-specific boundaries.</h3>
+      </div>
+
+      <div class="pattern-note__body">
+        <p>
+          Real platforms expose separate inventory states, fulfillment
+          records, event notifications, and receipt workflows. A merchant may
+          combine, rename, omit, or outsource any of these systems.
+        </p>
+
+        <div class="pattern-note__sources">
+          <a
+            href="https://shopify.dev/docs/apps/build/orders-fulfillment/inventory-management-apps/manage-quantities-states"
+          >
+            Shopify inventory states ↗
+          </a>
+          <a
+            href="https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder"
+          >
+            Shopify fulfillment orders ↗
+          </a>
+          <a href="https://shopify.dev/docs/api/webhooks/latest">
+            Shopify webhooks ↗
+          </a>
+          <a href="https://docs.stripe.com/payments/checkout/receipts">
+            Stripe receipts ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="next-system">
+      <div>
+        <p>Next layer / Chapter 05</p>
+        <h3>The database becomes labor.</h3>
+      </div>
+
+      <p>
+        A fulfillment record is still only data. The next chapter follows the
+        moment when a location, queue, screen, and worker turn that record
+        into physical action.
+      </p>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const fanouts =
+    document.querySelectorAll<HTMLElement>("[data-order-fanout]");
+
+  fanouts.forEach((fanout) => {
+    const buttons = Array.from(
+      fanout.querySelectorAll<HTMLButtonElement>("[data-branch-button]"),
+    );
+
+    const selectedName =
+      fanout.querySelector<HTMLElement>("[data-selected-branch]");
+    const selectedDescription = fanout.querySelector<HTMLElement>(
+      "[data-selected-description]",
+    );
+    const selectedOwner =
+      fanout.querySelector<HTMLElement>("[data-selected-owner]");
+    const selectedTiming =
+      fanout.querySelector<HTMLElement>("[data-selected-timing]");
+    const selectedOutput =
+      fanout.querySelector<HTMLElement>("[data-selected-output]");
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const branch = button.dataset.branchButton;
+
+        if (!branch) return;
+
+        fanout.dataset.activeBranch = branch;
+
+        buttons.forEach((candidate) => {
+          candidate.setAttribute(
+            "aria-pressed",
+            candidate === button ? "true" : "false",
+          );
+        });
+
+        if (selectedName) {
+          selectedName.textContent = button.dataset.branchName ?? "";
+        }
+
+        if (selectedDescription) {
+          selectedDescription.textContent =
+            button.dataset.branchDescription ?? "";
+        }
+
+        if (selectedOwner) {
+          selectedOwner.textContent = button.dataset.branchOwner ?? "";
+        }
+
+        if (selectedTiming) {
+          selectedTiming.textContent = button.dataset.branchTiming ?? "";
+        }
+
+        if (selectedOutput) {
+          selectedOutput.textContent = button.dataset.branchOutput ?? "";
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .order-fanout {
+    --fanout-paper: #f1eee7;
+    --fanout-ink: #0b0d10;
+    --fanout-graphite: #15181c;
+    --fanout-signal: #ff5a36;
+    --fanout-digital: #5687ff;
+    --fanout-financial: #d9ac4a;
+    --fanout-physical: #d96a45;
+    --fanout-data: #a584f3;
+    --active-branch: var(--fanout-physical);
+
+    color: var(--fanout-paper);
+    background:
+      radial-gradient(
+        circle at 18% 18%,
+        rgb(217 106 69 / 13%),
+        transparent 30rem
+      ),
+      #131519;
+    border-top: 1px solid rgb(241 238 231 / 14%);
+  }
+
+  .order-fanout[data-active-branch="fulfillment"] {
+    --active-branch: var(--fanout-signal);
+  }
+
+  .order-fanout[data-active-branch="customer"] {
+    --active-branch: var(--fanout-digital);
+  }
+
+  .order-fanout[data-active-branch="finance"] {
+    --active-branch: var(--fanout-financial);
+  }
+
+  .order-fanout[data-active-branch="events"] {
+    --active-branch: var(--fanout-data);
+  }
+
+  .order-fanout__inner {
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+    padding-block: clamp(5rem, 10vw, 10rem);
+  }
+
+  .chapter-intro {
+    display: grid;
+    grid-template-columns: 0.45fr 1.2fr 0.65fr;
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: start;
+  }
+
+  .chapter-intro__meta {
+    display: grid;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    color: var(--fanout-physical);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .chapter-intro h2 {
+    max-width: 9ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 8vw, 8rem);
+    font-weight: 400;
+    line-height: 0.88;
+  }
+
+  .chapter-intro__lead {
+    margin: 2rem 0 0;
+    color: rgb(241 238 231 / 62%);
+    line-height: 1.7;
+  }
+
+  .dispatch-model {
+    margin-top: clamp(4rem, 8vw, 8rem);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .model-heading {
+    min-height: 3rem;
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: rgb(241 238 231 / 50%);
+    border-bottom: 1px solid rgb(241 238 231 / 14%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fanout-map {
+    padding: clamp(2rem, 5vw, 4rem);
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.65fr) minmax(0, 1.35fr);
+    gap: 4rem;
+    align-items: center;
+    background: var(--fanout-graphite);
+  }
+
+  .order-source {
+    position: relative;
+    padding: 1.5rem;
+    border: 1px solid rgb(241 238 231 / 18%);
+    background: rgb(11 13 16 / 55%);
+  }
+
+  .order-source::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -2rem;
+    width: 2rem;
+    height: 1px;
+    background: var(--fanout-signal);
+  }
+
+  .order-source__status {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #9fd49f;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .order-source__status span {
+    width: 0.5rem;
+    aspect-ratio: 1;
+    background: currentColor;
+    border-radius: 50%;
+    box-shadow: 0 0 0.8rem currentColor;
+  }
+
+  .order-source > p {
+    margin: 2rem 0 0.45rem;
+    color: rgb(241 238 231 / 42%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .order-source h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+
+  .order-source dl {
+    margin: 2rem 0 0;
+  }
+
+  .order-source dl div {
+    padding-block: 0.65rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid rgb(241 238 231 / 10%);
+    font-size: 0.7rem;
+  }
+
+  .order-source dd {
+    margin: 0;
+    color: rgb(241 238 231 / 52%);
+    font-family: var(--font-mono);
+    text-align: right;
+  }
+
+  .branch-list {
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .branch-list::before {
+    content: "";
+    position: absolute;
+    top: 1.6rem;
+    bottom: 1.6rem;
+    left: -2rem;
+    width: 1px;
+    background: linear-gradient(
+      var(--fanout-physical),
+      var(--fanout-signal),
+      var(--fanout-digital),
+      var(--fanout-financial),
+      var(--fanout-data)
+    );
+  }
+
+  .branch-button {
+    --branch-color: var(--fanout-physical);
+
+    position: relative;
+    width: 100%;
+    min-height: 4.2rem;
+    padding: 0.8rem 1rem;
+    display: grid;
+    grid-template-columns: 2.2rem 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    color: var(--fanout-paper);
+    background: transparent;
+    border: 1px solid rgb(241 238 231 / 12%);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .branch-button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -2rem;
+    width: 2rem;
+    height: 1px;
+    background: rgb(241 238 231 / 20%);
+  }
+
+  .branch-button[data-thread="fulfillment"] {
+    --branch-color: var(--fanout-signal);
+  }
+
+  .branch-button[data-thread="customer"] {
+    --branch-color: var(--fanout-digital);
+  }
+
+  .branch-button[data-thread="finance"] {
+    --branch-color: var(--fanout-financial);
+  }
+
+  .branch-button[data-thread="events"] {
+    --branch-color: var(--fanout-data);
+  }
+
+  .branch-button[aria-pressed="true"] {
+    background: rgb(241 238 231 / 6%);
+    border-color: var(--branch-color);
+  }
+
+  .branch-button[aria-pressed="true"]::before {
+    background: var(--branch-color);
+  }
+
+  .branch-button:focus-visible {
+    outline: 2px solid var(--branch-color);
+    outline-offset: 3px;
+  }
+
+  .branch-button__number {
+    width: 2.2rem;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    color: var(--fanout-ink);
+    background: var(--branch-color);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+  }
+
+  .branch-button__copy {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .branch-button__copy strong {
+    font-size: 0.84rem;
+  }
+
+  .branch-button__copy small {
+    color: rgb(241 238 231 / 45%);
+    font-size: 0.68rem;
+  }
+
+  .branch-inspector {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border-top: 1px solid rgb(241 238 231 / 14%);
+    box-shadow: inset 4px 0 var(--active-branch);
+  }
+
+  .branch-inspector__copy > p {
+    margin: 0;
+    color: var(--active-branch);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .branch-inspector__copy h3 {
+    margin: 1rem 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 4rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .branch-inspector__copy > span {
+    display: block;
+    max-width: 42rem;
+    color: rgb(241 238 231 / 60%);
+    line-height: 1.7;
+  }
+
+  .branch-inspector__meta {
+    margin: 0;
+  }
+
+  .branch-inspector__meta div {
+    padding-block: 0.8rem;
+    border-top: 1px solid rgb(241 238 231 / 12%);
+  }
+
+  .branch-inspector__meta dt {
+    color: rgb(241 238 231 / 42%);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .branch-inspector__meta dd {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
+  }
+
+  .pattern-note {
+    margin-top: clamp(4rem, 8vw, 7rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .pattern-note p {
+    margin: 0;
+    color: rgb(241 238 231 / 58%);
+    line-height: 1.7;
+  }
+
+  .pattern-note > div:first-child p {
+    color: var(--fanout-physical);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pattern-note h3 {
+    max-width: 15ch;
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .pattern-note__sources {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .pattern-note__sources a {
+    padding: 0.65rem 0.8rem;
+    color: var(--fanout-paper);
+    border: 1px solid rgb(241 238 231 / 24%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .pattern-note__sources a:hover {
+    border-color: var(--fanout-physical);
+  }
+
+  .pattern-note__sources a:focus-visible {
+    outline: 2px solid var(--fanout-physical);
+    outline-offset: 3px;
+  }
+
+  .next-system {
+    margin-top: clamp(5rem, 10vw, 9rem);
+    padding-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border-top: 1px solid rgb(241 238 231 / 18%);
+  }
+
+  .next-system p {
+    margin: 0;
+    color: rgb(241 238 231 / 58%);
+    line-height: 1.7;
+  }
+
+  .next-system div > p {
+    margin-bottom: 0.8rem;
+    color: var(--fanout-physical);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .next-system h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 5vw, 4.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  @media (max-width: 900px) {
+    .chapter-intro,
+    .branch-inspector {
+      grid-template-columns: 1fr;
+    }
+
+    .chapter-intro__lead {
+      max-width: 36rem;
+      margin-top: 0;
+    }
+
+    .fanout-map {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .order-source::after {
+      top: auto;
+      right: auto;
+      bottom: -3rem;
+      left: 2rem;
+      width: 1px;
+      height: 3rem;
+    }
+
+    .branch-list {
+      margin-left: 1rem;
+    }
+
+    .branch-list::before {
+      left: -1rem;
+    }
+
+    .branch-button::before {
+      left: -1rem;
+      width: 1rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .order-fanout__inner {
+      width: min(100% - 1.25rem, 82rem);
+    }
+
+    .model-heading,
+    .pattern-note,
+    .next-system {
+      grid-template-columns: 1fr;
+    }
+
+    .model-heading {
+      align-items: flex-start;
+    }
+
+    .fanout-map {
+      padding: 1.25rem;
+    }
+
+    .branch-button {
+      grid-template-columns: 2.2rem 1fr;
+    }
+
+    .branch-button > span:last-child {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .branch-button {
+      transition: none;
+    }
+  }
+</style>
