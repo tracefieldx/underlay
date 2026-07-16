@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Generated output
+dist/
+.astro/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating-system files
+.DS_Store
+Thumbs.db
