@@ -10,9 +10,9 @@
   --color-thread-physical: #d96a45;
   --color-thread-data: #a584f3;
 
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-body: Arial, Helvetica, sans-serif;
-  --font-mono: "Courier New", Courier, monospace;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Manrope Variable", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "Courier New", monospace;
 
   --page-gutter: clamp(1.25rem, 4vw, 4rem);
   --content-max: 90rem;
