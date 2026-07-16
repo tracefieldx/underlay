@@ -1308,4 +1308,77 @@ const signalSteps = [
       animation: none;
     }
   }
+
+  @supports (content-visibility: auto) and
+  (contain-intrinsic-block-size: auto 1000px) {
+  :global(#signal-leaves),
+  :global(#merchant-reconstruction),
+  :global(#payment-authorization),
+  :global(#order-splits),
+  :global(#labor-translation),
+  :global(#parcel-network),
+  :global(#transaction-afterlife) {
+    content-visibility: auto;
+    contain-intrinsic-block-size:
+      auto var(--chapter-placeholder, 2000px);
+  }
+
+  :global(#signal-leaves) {
+    --chapter-placeholder: 2000px;
+  }
+
+  :global(#merchant-reconstruction) {
+    --chapter-placeholder: 1700px;
+  }
+
+  :global(#payment-authorization) {
+    --chapter-placeholder: 1900px;
+  }
+
+  :global(#order-splits) {
+    --chapter-placeholder: 1900px;
+  }
+
+  :global(#labor-translation) {
+    --chapter-placeholder: 2100px;
+  }
+
+  :global(#parcel-network) {
+    --chapter-placeholder: 2100px;
+  }
+
+  :global(#transaction-afterlife) {
+    --chapter-placeholder: 2600px;
+  }
+
+  @media (max-width: 760px) {
+    :global(#signal-leaves) {
+      --chapter-placeholder: 3400px;
+    }
+
+    :global(#merchant-reconstruction) {
+      --chapter-placeholder: 2600px;
+    }
+
+    :global(#payment-authorization) {
+      --chapter-placeholder: 2800px;
+    }
+
+    :global(#order-splits) {
+      --chapter-placeholder: 3000px;
+    }
+
+    :global(#labor-translation) {
+      --chapter-placeholder: 3600px;
+    }
+
+    :global(#parcel-network) {
+      --chapter-placeholder: 3400px;
+    }
+
+    :global(#transaction-afterlife) {
+      --chapter-placeholder: 4100px;
+    }
+  }
+}
 </style>
