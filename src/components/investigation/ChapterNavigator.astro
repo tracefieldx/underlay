@@ -36,6 +36,12 @@ const chapters = [
     label: "Labor",
     thread: "physical",
   },
+    {
+    id: "parcel-network",
+    number: "06",
+    label: "Parcel",
+    thread: "physical",
+  },
 ];
 ---
 
@@ -69,7 +75,7 @@ const chapters = [
     </ol>
 
     <p class="chapter-nav__status">
-      <strong>05</strong>
+      <strong>06</strong>
       <span>/ 07 mapped</span>
     </p>
   </div>
@@ -273,7 +279,7 @@ const chapters = [
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     list-style: none;
   }
 
@@ -356,7 +362,8 @@ const chapters = [
   :global(#merchant-reconstruction),
   :global(#payment-authorization),
   :global(#order-splits),
-  :global(#labor-translation) {
+  :global(#labor-translation),
+  :global(#parcel-network) {
     scroll-margin-top: 5.5rem;
   }
 
@@ -406,7 +413,8 @@ const chapters = [
     :global(#merchant-reconstruction),
     :global(#payment-authorization),
     :global(#order-splits),
-    :global(#labor-translation) {
+    :global(#labor-translation),
+    :global(#parcel-network) {
       scroll-margin-top: 7rem;
     }
   }

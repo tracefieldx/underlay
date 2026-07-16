@@ -1,0 +1,987 @@
+---
+const events = [
+  {
+    number: "01",
+    status: "Label created",
+    moment: "Before handoff",
+    location: "Merchant system",
+    observation: "A shipment identifier and electronic record now exist.",
+    limit:
+      "This does not prove that the carrier physically possesses the parcel.",
+  },
+  {
+    number: "02",
+    status: "Carrier accepted",
+    moment: "First custody event",
+    location: "Origin handoff",
+    observation:
+      "A physical handoff or acceptance scan places the parcel inside the carrier workflow.",
+    limit:
+      "The event records a transition; it does not describe the parcel’s condition in detail.",
+  },
+  {
+    number: "03",
+    status: "Origin facility",
+    moment: "Facility event",
+    location: "Origin sort",
+    observation:
+      "The parcel is processed or scanned at an origin facility before longer-distance routing.",
+    limit:
+      "A scan identifies a checkpoint, not every movement within the facility.",
+  },
+  {
+    number: "04",
+    status: "In transit",
+    moment: "Between facilities",
+    location: "Network route",
+    observation:
+      "The parcel is moving through the carrier network toward another processing point.",
+    limit:
+      "Tracking can remain unchanged while the parcel continues moving between scans.",
+  },
+  {
+    number: "05",
+    status: "Destination facility",
+    moment: "Local network",
+    location: "Destination sort",
+    observation:
+      "A local facility receives or processes the parcel for its destination area.",
+    limit:
+      "Arrival at a local facility does not mean the final delivery attempt has begun.",
+  },
+  {
+    number: "06",
+    status: "Out for delivery",
+    moment: "Final-mile queue",
+    location: "Local delivery route",
+    observation:
+      "The parcel has entered the workflow for a final delivery attempt.",
+    limit:
+      "The status still represents an operational event, not a continuous live position.",
+  },
+  {
+    number: "07",
+    status: "Delivered",
+    moment: "Terminal event",
+    location: "Recorded destination",
+    observation:
+      "The carrier records the delivery event and its associated timestamp.",
+    limit:
+      "The form of delivery evidence varies by service, destination, and carrier.",
+  },
+];
+---
+
+<section
+  id="parcel-network"
+  class="parcel-network"
+  data-parcel-network
+  aria-labelledby="parcel-title"
+>
+  <div class="parcel-network__inner">
+    <header class="chapter-intro">
+      <div class="chapter-intro__meta">
+        <span>Chapter 06</span>
+        <span>Event-based visibility</span>
+      </div>
+
+      <div>
+        <p class="eyebrow">The logistics thread</p>
+        <h2 id="parcel-title">The parcel enters a network.</h2>
+      </div>
+
+      <p class="chapter-intro__lead">
+        The physical object and its tracking page are not the same thing.
+        Tracking is assembled from identifiers, scans, operational events,
+        and periods in which no new observation is visible.
+      </p>
+    </header>
+
+    <section class="route-model" aria-labelledby="route-model-title">
+      <div class="model-heading">
+        <span id="route-model-title">
+          Parcel event trail / Illustrative route
+        </span>
+        <span>07 events · timing intentionally variable</span>
+      </div>
+
+      <div class="route-visual" aria-hidden="true">
+        <svg viewBox="0 0 1000 340">
+          <defs>
+            <linearGradient
+              id="parcel-route-gradient"
+              x1="0"
+              y1="0"
+              x2="1"
+              y2="0"
+            >
+              <stop offset="0%" stop-color="#a584f3"></stop>
+              <stop offset="48%" stop-color="#5687ff"></stop>
+              <stop offset="100%" stop-color="#d96a45"></stop>
+            </linearGradient>
+          </defs>
+
+          <path
+            class="route-path route-path--base"
+            data-route-path
+            d="M70 250 C170 70 300 70 400 220 S630 325 745 130 S900 65 940 165"
+          ></path>
+
+          <path
+            class="route-path route-path--progress"
+            data-route-progress
+            d="M70 250 C170 70 300 70 400 220 S630 325 745 130 S900 65 940 165"
+          ></path>
+
+          {
+            events.map((event) => (
+              <g class="route-node" data-route-node>
+                <circle r="18"></circle>
+                <text
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                >
+                  {event.number}
+                </text>
+              </g>
+            ))
+          }
+
+          <g class="parcel-marker" data-parcel-marker>
+            <rect x="-14" y="-12" width="28" height="24" rx="3"></rect>
+            <path d="M-14 -3 H14 M0 -12 V12"></path>
+          </g>
+        </svg>
+      </div>
+
+      <div class="route-controls">
+        <div class="range-control">
+          <div>
+            <label for="parcel-progress">Move through the event trail</label>
+            <output for="parcel-progress" data-event-output>
+              01 / 07
+            </output>
+          </div>
+
+          <input
+            id="parcel-progress"
+            type="range"
+            min="0"
+            max={events.length - 1}
+            step="1"
+            value="0"
+            data-event-range
+          />
+
+          <div class="range-control__ends" aria-hidden="true">
+            <span>Record created</span>
+            <span>Delivery recorded</span>
+          </div>
+        </div>
+
+        <ol class="event-index" aria-label="Parcel tracking events">
+          {
+            events.map((event, index) => (
+              <li>
+                <button
+                  type="button"
+                  data-event-button
+                  data-index={index}
+                  data-number={event.number}
+                  data-status={event.status}
+                  data-moment={event.moment}
+                  data-location={event.location}
+                  data-observation={event.observation}
+                  data-limit={event.limit}
+                  aria-pressed={index === 0 ? "true" : "false"}
+                >
+                  <span>{event.number}</span>
+                  <strong>{event.status}</strong>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <section
+        class="event-detail"
+        data-event-detail
+        aria-labelledby="event-detail-title"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div class="event-detail__title">
+          <p data-active-moment>Before handoff</p>
+          <h3 id="event-detail-title" data-active-status>
+            Label created
+          </h3>
+        </div>
+
+        <div class="event-detail__observation">
+          <p>What the event observes</p>
+          <strong data-active-observation>
+            A shipment identifier and electronic record now exist.
+          </strong>
+        </div>
+
+        <dl>
+          <div>
+            <dt>Recorded location</dt>
+            <dd data-active-location>Merchant system</dd>
+          </div>
+          <div>
+            <dt>What it cannot prove</dt>
+            <dd data-active-limit>
+              This does not prove that the carrier physically possesses the
+              parcel.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </section>
+
+    <section class="visibility-boundary" aria-labelledby="visibility-title">
+      <header>
+        <p>Critical distinction</p>
+        <h3 id="visibility-title">
+          The tracking interface is an event model—not the parcel itself.
+        </h3>
+      </header>
+
+      <div class="visibility-boundary__grid">
+        <article>
+          <p>Observed</p>
+          <ul>
+            <li>An identifier was created or scanned.</li>
+            <li>An event was associated with a time and place.</li>
+            <li>A carrier system published a status.</li>
+          </ul>
+        </article>
+
+        <article>
+          <p>Inferred between events</p>
+          <ul>
+            <li>The parcel continues along an expected route.</li>
+            <li>No visible update does not necessarily mean no movement.</li>
+            <li>An estimated arrival remains subject to later events.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <aside class="evidence-note">
+      <div>
+        <p>Evidence status</p>
+        <h3>Standards plus carrier-specific examples.</h3>
+      </div>
+
+      <div class="evidence-note__body">
+        <p>
+          GS1 standards connect physical logistics units with electronic
+          identifiers and visibility events. UPS and FedEx documentation show
+          how label creation, scans, transit gaps, final delivery, and carrier
+          custody appear in real tracking systems.
+        </p>
+
+        <div class="evidence-note__sources">
+          <a href="https://www.gs1.org/standards/epcis">
+            GS1 EPCIS events ↗
+          </a>
+          <a
+            href="https://www.gs1.org/standards/gs1-logistic-label-guideline/current-standard"
+          >
+            GS1 logistics labels ↗
+          </a>
+          <a
+            href="https://www.ups.com/us/en/support/tracking-support/where-is-my-package/understanding-tracking-status"
+          >
+            UPS tracking statuses ↗
+          </a>
+          <a
+            href="https://www.fedex.com/en-us/customer-support/faqs/receiving/tracking-questions/package-not-moving.html"
+          >
+            FedEx scan frequency ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="next-system">
+      <div>
+        <p>Next layer / Chapter 07</p>
+        <h3>The transaction outlives the click.</h3>
+      </div>
+
+      <p>
+        Delivery ends the parcel route, but not the system’s memory. The final
+        chapter follows receipts, settlement, retention, returns, disputes,
+        and records that persist after the object arrives.
+      </p>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const networks =
+    document.querySelectorAll<HTMLElement>("[data-parcel-network]");
+
+  networks.forEach((network) => {
+    const routePath =
+      network.querySelector<SVGPathElement>("[data-route-path]");
+    const progressPath =
+      network.querySelector<SVGPathElement>("[data-route-progress]");
+    const marker =
+      network.querySelector<SVGGElement>("[data-parcel-marker]");
+    const nodes = Array.from(
+      network.querySelectorAll<SVGGElement>("[data-route-node]"),
+    );
+    const range =
+      network.querySelector<HTMLInputElement>("[data-event-range]");
+    const buttons = Array.from(
+      network.querySelectorAll<HTMLButtonElement>("[data-event-button]"),
+    );
+    const output =
+      network.querySelector<HTMLOutputElement>("[data-event-output]");
+    const activeStatus =
+      network.querySelector<HTMLElement>("[data-active-status]");
+    const activeMoment =
+      network.querySelector<HTMLElement>("[data-active-moment]");
+    const activeLocation =
+      network.querySelector<HTMLElement>("[data-active-location]");
+    const activeObservation = network.querySelector<HTMLElement>(
+      "[data-active-observation]",
+    );
+    const activeLimit =
+      network.querySelector<HTMLElement>("[data-active-limit]");
+    const visual =
+      network.querySelector<HTMLElement>(".route-visual");
+
+    if (!routePath || !progressPath || !marker || !range) return;
+
+    let routeLength = 0;
+
+    const updateEvent = (requestedIndex: number) => {
+      const index = Math.min(
+        buttons.length - 1,
+        Math.max(0, requestedIndex),
+      );
+      const activeButton = buttons[index];
+
+      if (!activeButton) return;
+
+      const denominator = Math.max(buttons.length - 1, 1);
+      const progress = index / denominator;
+      const point = routePath.getPointAtLength(
+        routeLength * progress,
+      );
+
+      range.value = String(index);
+      range.setAttribute(
+        "aria-valuetext",
+        activeButton.dataset.status ?? "",
+      );
+
+      marker.setAttribute(
+        "transform",
+        `translate(${point.x} ${point.y})`,
+      );
+
+      progressPath.style.strokeDashoffset = String(
+        routeLength * (1 - progress),
+      );
+
+      buttons.forEach((button, buttonIndex) => {
+        button.setAttribute(
+          "aria-pressed",
+          buttonIndex === index ? "true" : "false",
+        );
+      });
+
+      nodes.forEach((node, nodeIndex) => {
+        node.classList.toggle("is-visited", nodeIndex <= index);
+        node.classList.toggle("is-current", nodeIndex === index);
+      });
+
+      if (output) {
+        output.textContent =
+          `${activeButton.dataset.number ?? ""} / 07`;
+      }
+
+      if (activeStatus) {
+        activeStatus.textContent =
+          activeButton.dataset.status ?? "";
+      }
+
+      if (activeMoment) {
+        activeMoment.textContent =
+          activeButton.dataset.moment ?? "";
+      }
+
+      if (activeLocation) {
+        activeLocation.textContent =
+          activeButton.dataset.location ?? "";
+      }
+
+      if (activeObservation) {
+        activeObservation.textContent =
+          activeButton.dataset.observation ?? "";
+      }
+
+      if (activeLimit) {
+        activeLimit.textContent =
+          activeButton.dataset.limit ?? "";
+      }
+    };
+
+    window.requestAnimationFrame(() => {
+      routeLength = routePath.getTotalLength();
+
+      progressPath.style.strokeDasharray = String(routeLength);
+      progressPath.style.strokeDashoffset = String(routeLength);
+
+      nodes.forEach((node, index) => {
+        const denominator = Math.max(nodes.length - 1, 1);
+        const point = routePath.getPointAtLength(
+          routeLength * (index / denominator),
+        );
+
+        node.setAttribute(
+          "transform",
+          `translate(${point.x} ${point.y})`,
+        );
+      });
+
+      visual?.classList.add("is-ready");
+      updateEvent(0);
+    });
+
+    range.addEventListener("input", () => {
+      updateEvent(Number(range.value));
+    });
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        updateEvent(Number(button.dataset.index ?? 0));
+      });
+    });
+  });
+</script>
+
+<style>
+  .parcel-network {
+    --parcel-paper: #f1eee7;
+    --parcel-ink: #0b0d10;
+    --parcel-graphite: #15181c;
+    --parcel-signal: #ff5a36;
+    --parcel-digital: #5687ff;
+    --parcel-physical: #d96a45;
+    --parcel-data: #a584f3;
+
+    color: var(--parcel-paper);
+    background:
+      radial-gradient(
+        circle at 20% 17%,
+        rgb(86 135 255 / 14%),
+        transparent 30rem
+      ),
+      #0e1116;
+    border-top: 1px solid rgb(241 238 231 / 14%);
+  }
+
+  .parcel-network__inner {
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+    padding-block: clamp(5rem, 10vw, 10rem);
+  }
+
+  .chapter-intro {
+    display: grid;
+    grid-template-columns: 0.45fr 1.2fr 0.65fr;
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: start;
+  }
+
+  .chapter-intro__meta {
+    display: grid;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    color: var(--parcel-digital);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .chapter-intro h2 {
+    max-width: 11ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.1rem, 7vw, 7.2rem);
+    font-weight: 400;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+
+  .chapter-intro__lead {
+    margin: 2rem 0 0;
+    color: rgb(241 238 231 / 62%);
+    line-height: 1.7;
+  }
+
+  .route-model {
+    margin-top: clamp(4rem, 8vw, 8rem);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .model-heading {
+    min-height: 3rem;
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: rgb(241 238 231 / 50%);
+    border-bottom: 1px solid rgb(241 238 231 / 14%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .route-visual {
+    padding: clamp(1rem, 3vw, 2rem);
+    overflow: hidden;
+    background:
+      linear-gradient(rgb(241 238 231 / 3%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(241 238 231 / 3%) 1px, transparent 1px),
+      var(--parcel-graphite);
+    background-size: 3rem 3rem;
+  }
+
+  .route-visual svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .route-path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+
+  .route-path--base {
+    stroke: rgb(241 238 231 / 16%);
+  }
+
+  .route-path--progress {
+    stroke: url("#parcel-route-gradient");
+  }
+
+  .route-node {
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .route-visual.is-ready .route-node {
+    opacity: 1;
+  }
+
+  .route-node circle {
+    fill: var(--parcel-graphite);
+    stroke: rgb(241 238 231 / 35%);
+    stroke-width: 2;
+  }
+
+  .route-node text {
+    fill: rgb(241 238 231 / 55%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
+  .route-node.is-visited circle {
+    fill: var(--parcel-digital);
+    stroke: var(--parcel-digital);
+  }
+
+  .route-node.is-visited text {
+    fill: var(--parcel-ink);
+  }
+
+  .route-node.is-current circle {
+    fill: var(--parcel-signal);
+    stroke: var(--parcel-signal);
+  }
+
+  .parcel-marker {
+    opacity: 0;
+    transition:
+      transform 420ms ease,
+      opacity 200ms ease;
+  }
+
+  .route-visual.is-ready .parcel-marker {
+    opacity: 1;
+  }
+
+  .parcel-marker rect {
+    fill: var(--parcel-paper);
+    stroke: var(--parcel-ink);
+    stroke-width: 2;
+  }
+
+  .parcel-marker path {
+    fill: none;
+    stroke: var(--parcel-ink);
+    stroke-width: 1.5;
+  }
+
+  .route-controls {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-top: 1px solid rgb(241 238 231 / 14%);
+  }
+
+  .range-control > div:first-child,
+  .range-control__ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .range-control label,
+  .range-control output,
+  .range-control__ends {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .range-control output {
+    color: var(--parcel-signal);
+  }
+
+  .range-control input {
+    width: 100%;
+    margin-block: 1.5rem 0.8rem;
+    accent-color: var(--parcel-digital);
+    cursor: pointer;
+  }
+
+  .range-control__ends {
+    color: rgb(241 238 231 / 38%);
+  }
+
+  .event-index {
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1px;
+    background: rgb(241 238 231 / 14%);
+    border: 1px solid rgb(241 238 231 / 14%);
+    list-style: none;
+  }
+
+  .event-index li {
+    min-width: 0;
+  }
+
+  .event-index button {
+    width: 100%;
+    min-height: 5rem;
+    padding: 0.7rem;
+    display: grid;
+    align-content: center;
+    gap: 0.35rem;
+    color: rgb(241 238 231 / 48%);
+    background: var(--parcel-graphite);
+    border: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .event-index button > span {
+    color: var(--parcel-digital);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+  }
+
+  .event-index button > strong {
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+
+  .event-index button[aria-pressed="true"] {
+    color: var(--parcel-paper);
+    background: rgb(86 135 255 / 14%);
+    box-shadow: inset 0 -2px var(--parcel-digital);
+  }
+
+  .event-index button:focus-visible {
+    outline: 2px solid var(--parcel-digital);
+    outline-offset: -3px;
+  }
+
+  .event-detail {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: 0.75fr 1fr 1fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    border-top: 1px solid rgb(241 238 231 / 14%);
+    box-shadow: inset 4px 0 var(--parcel-digital);
+  }
+
+  .event-detail p,
+  .event-detail dt {
+    margin: 0;
+    color: var(--parcel-digital);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .event-detail h3 {
+    margin: 0.8rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.6rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .event-detail__observation strong {
+    margin-top: 0.8rem;
+    display: block;
+    color: rgb(241 238 231 / 65%);
+    font-size: 0.82rem;
+    line-height: 1.65;
+  }
+
+  .event-detail dl {
+    margin: 0;
+  }
+
+  .event-detail dl div + div {
+    margin-top: 1.5rem;
+  }
+
+  .event-detail dd {
+    margin: 0.5rem 0 0;
+    color: rgb(241 238 231 / 60%);
+    font-size: 0.76rem;
+    line-height: 1.55;
+  }
+
+  .visibility-boundary {
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+
+  .visibility-boundary header {
+    display: grid;
+    grid-template-columns: 0.45fr 1.55fr;
+    gap: clamp(2rem, 6vw, 7rem);
+  }
+
+  .visibility-boundary header p {
+    margin: 0;
+    color: var(--parcel-digital);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .visibility-boundary h3 {
+    max-width: 18ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 5vw, 5rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .visibility-boundary__grid {
+    margin-top: 3rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: rgb(241 238 231 / 16%);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .visibility-boundary__grid article {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: #0e1116;
+  }
+
+  .visibility-boundary__grid article > p {
+    color: var(--parcel-digital);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .visibility-boundary__grid ul {
+    margin: 1.5rem 0 0;
+    padding-left: 1.2rem;
+    color: rgb(241 238 231 / 58%);
+  }
+
+  .visibility-boundary__grid li {
+    margin-top: 0.7rem;
+    line-height: 1.55;
+  }
+
+  .evidence-note {
+    margin-top: clamp(4rem, 8vw, 7rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .evidence-note p {
+    margin: 0;
+    color: rgb(241 238 231 / 58%);
+    line-height: 1.7;
+  }
+
+  .evidence-note > div:first-child p {
+    color: var(--parcel-digital);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .evidence-note h3 {
+    max-width: 15ch;
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .evidence-note__sources {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .evidence-note__sources a {
+    padding: 0.65rem 0.8rem;
+    color: var(--parcel-paper);
+    border: 1px solid rgb(241 238 231 / 24%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .evidence-note__sources a:hover {
+    border-color: var(--parcel-digital);
+  }
+
+  .evidence-note__sources a:focus-visible {
+    outline: 2px solid var(--parcel-digital);
+    outline-offset: 3px;
+  }
+
+  .next-system {
+    margin-top: clamp(5rem, 10vw, 9rem);
+    padding-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border-top: 1px solid rgb(241 238 231 / 18%);
+  }
+
+  .next-system p {
+    margin: 0;
+    color: rgb(241 238 231 / 58%);
+    line-height: 1.7;
+  }
+
+  .next-system div > p {
+    margin-bottom: 0.8rem;
+    color: var(--parcel-digital);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .next-system h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 5vw, 4.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  @media (max-width: 1000px) {
+    .event-index {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .chapter-intro,
+    .event-detail,
+    .visibility-boundary header {
+      grid-template-columns: 1fr;
+    }
+
+    .chapter-intro__lead {
+      max-width: 36rem;
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 650px) {
+    .parcel-network__inner {
+      width: min(100% - 1.25rem, 82rem);
+    }
+
+    .model-heading,
+    .visibility-boundary__grid,
+    .evidence-note,
+    .next-system {
+      grid-template-columns: 1fr;
+    }
+
+    .route-visual {
+      padding-inline: 0;
+    }
+
+    .event-index {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .range-control__ends {
+      font-size: 0.54rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .route-node,
+    .parcel-marker {
+      transition: none;
+    }
+  }
+</style>
