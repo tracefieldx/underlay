@@ -1,0 +1,889 @@
+---
+const participants = [
+  {
+    id: "merchant",
+    number: "01",
+    name: "Merchant",
+    role: "Requests approval for the amount and payment reference.",
+  },
+  {
+    id: "processor",
+    number: "02",
+    name: "Payment service",
+    role: "Formats and routes the request. Exact responsibilities vary.",
+  },
+  {
+    id: "acquirer",
+    number: "03",
+    name: "Acquirer",
+    role: "Processes card transactions on the merchant side.",
+  },
+  {
+    id: "network",
+    number: "04",
+    name: "Card network",
+    role: "Routes the request toward the appropriate issuer.",
+  },
+  {
+    id: "issuer",
+    number: "05",
+    name: "Issuer",
+    role: "Returns an approval, decline, or request for another action.",
+  },
+];
+---
+
+<section
+  id="payment-authorization"
+  class="authorization"
+  data-authorization-demo
+  data-phase="idle"
+  aria-labelledby="authorization-title"
+>
+  <div class="authorization__inner">
+    <header class="chapter-intro">
+      <div class="chapter-intro__meta">
+        <span>Chapter 03</span>
+        <span>Authorization relay</span>
+      </div>
+
+      <div>
+        <p class="eyebrow">The financial thread</p>
+        <h2 id="authorization-title">Money asks permission.</h2>
+      </div>
+
+      <p class="chapter-intro__lead">
+        For this fictional card payment, the merchant cannot approve its own
+        request. A message travels through financial intermediaries to an
+        institution capable of returning a decision.
+      </p>
+    </header>
+
+    <section class="authorization-model" aria-labelledby="relay-title">
+      <div class="model-heading">
+        <span id="relay-title">Card authorization / Simplified route</span>
+        <span>Fixed demonstration outcome: approved</span>
+      </div>
+
+      <div class="relay" data-relay aria-busy="false">
+        <div class="relay-path">
+          <div class="relay-track" aria-hidden="true">
+            <span></span>
+          </div>
+
+          <ol class="relay-nodes">
+            {
+              participants.map((participant) => (
+                <li
+                  class="relay-node"
+                  data-authorization-node
+                  data-node-name={participant.name}
+                >
+                  <span class="relay-node__marker" aria-hidden="true">
+                    {participant.number}
+                  </span>
+
+                  <div class="relay-node__copy">
+                    <h3>{participant.name}</h3>
+                    <p>{participant.role}</p>
+                    <span data-node-status>Waiting</span>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="decision" id="authorization-decision">
+          <div class="decision__status" data-decision-state="idle">
+            <span class="decision__icon" aria-hidden="true">?</span>
+
+            <div>
+              <p>Issuer response</p>
+              <strong data-decision-label>Not requested</strong>
+            </div>
+          </div>
+
+          <div class="decision__control">
+            <button type="button" data-run-authorization>
+              <span data-run-label>Run authorization model</span>
+              <span aria-hidden="true">→</span>
+            </button>
+
+            <p>
+              This animation sends no network request and uses no payment
+              information.
+            </p>
+          </div>
+        </div>
+
+        <p
+          class="relay-status"
+          data-authorization-status
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          The authorization model is ready.
+        </p>
+      </div>
+    </section>
+
+    <div class="message-model">
+      <article>
+        <div class="message-model__heading">
+          <span>Outbound request</span>
+          <span aria-hidden="true">→</span>
+        </div>
+
+        <dl>
+          <div>
+            <dt>Amount</dt>
+            <dd>USD 90.72</dd>
+          </div>
+          <div>
+            <dt>Merchant reference</dt>
+            <dd>ORDER_DEMO_001</dd>
+          </div>
+          <div>
+            <dt>Payment credential</dt>
+            <dd>Tokenized reference</dd>
+          </div>
+          <div>
+            <dt>Context</dt>
+            <dd>Card-not-present</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article>
+        <div class="message-model__heading">
+          <span>Returning response</span>
+          <span aria-hidden="true">←</span>
+        </div>
+
+        <dl>
+          <div>
+            <dt>Decision</dt>
+            <dd>Approved or declined</dd>
+          </div>
+          <div>
+            <dt>Response code</dt>
+            <dd>Implementation-specific</dd>
+          </div>
+          <div>
+            <dt>Authorization reference</dt>
+            <dd>When provided</dd>
+          </div>
+          <div>
+            <dt>Next state</dt>
+            <dd>Capture, retry, or action</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+
+    <aside class="authorization-note">
+      <div>
+        <p>Critical distinction</p>
+        <h3>Approval is permission—not final settlement.</h3>
+      </div>
+
+      <div class="authorization-note__body">
+        <p>
+          Authorization answers whether the transaction may proceed. Capture,
+          clearing, and settlement can occur through later stages, depending
+          on the payment method and integration.
+        </p>
+
+        <div class="authorization-note__sources">
+          <a href="https://developer.visa.com/pages/glossary">
+            Visa authorization glossary ↗
+          </a>
+          <a href="https://www.pcisecuritystandards.org/glossary/">
+            PCI SSC glossary ↗
+          </a>
+          <a href="https://docs.stripe.com/payments/place-a-hold-on-a-payment-method">
+            Stripe authorization and capture ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="next-system">
+      <div>
+        <p>Next layer / Chapter 04</p>
+        <h3>The order splits.</h3>
+      </div>
+
+      <p>
+        One approved purchase can become several operational records:
+        inventory reservations, fulfillment work, receipts, notifications,
+        and sometimes multiple shipments.
+      </p>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const wait = (duration: number) =>
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, duration);
+    });
+
+  const demonstrations =
+    document.querySelectorAll<HTMLElement>("[data-authorization-demo]");
+
+  demonstrations.forEach((demonstration) => {
+    const relay = demonstration.querySelector<HTMLElement>("[data-relay]");
+    const nodes = Array.from(
+      demonstration.querySelectorAll<HTMLElement>(
+        "[data-authorization-node]",
+      ),
+    );
+    const runButton = demonstration.querySelector<HTMLButtonElement>(
+      "[data-run-authorization]",
+    );
+    const runLabel =
+      demonstration.querySelector<HTMLElement>("[data-run-label]");
+    const decision =
+      demonstration.querySelector<HTMLElement>("[data-decision-state]");
+    const decisionLabel =
+      demonstration.querySelector<HTMLElement>("[data-decision-label]");
+    const liveStatus = demonstration.querySelector<HTMLElement>(
+      "[data-authorization-status]",
+    );
+
+    let running = false;
+
+    const setProgress = (index: number) => {
+      const denominator = Math.max(nodes.length - 1, 1);
+      const progress = (index / denominator) * 100;
+
+      demonstration.style.setProperty(
+        "--relay-progress",
+        `${progress}%`,
+      );
+    };
+
+    runButton?.addEventListener("click", async () => {
+      if (running || !relay || !decision || !decisionLabel) return;
+
+      running = true;
+      relay.setAttribute("aria-busy", "true");
+      runButton.setAttribute("aria-disabled", "true");
+      demonstration.dataset.phase = "outbound";
+      setProgress(0);
+
+      nodes.forEach((node) => {
+        node.classList.remove("is-current", "is-visited");
+        const nodeStatus =
+          node.querySelector<HTMLElement>("[data-node-status]");
+
+        if (nodeStatus) nodeStatus.textContent = "Waiting";
+      });
+
+      decision.dataset.decisionState = "pending";
+      decisionLabel.textContent = "Request in transit";
+
+      if (runLabel) runLabel.textContent = "Authorization running";
+      if (liveStatus) {
+        liveStatus.textContent =
+          "The authorization request is leaving the merchant.";
+      }
+
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const stepDelay = reducedMotion ? 0 : 520;
+
+      for (let index = 0; index < nodes.length; index += 1) {
+        nodes.forEach((node) => node.classList.remove("is-current"));
+
+        const node = nodes[index];
+        const name = node.dataset.nodeName ?? `step ${index + 1}`;
+        const nodeStatus =
+          node.querySelector<HTMLElement>("[data-node-status]");
+
+        node.classList.add("is-current", "is-visited");
+        setProgress(index);
+
+        if (nodeStatus) {
+          nodeStatus.textContent =
+            index === nodes.length - 1
+              ? "Evaluating"
+              : "Request received";
+        }
+
+        if (liveStatus) {
+          liveStatus.textContent = `Authorization request reached ${name}.`;
+        }
+
+        await wait(stepDelay);
+
+        if (nodeStatus && index < nodes.length - 1) {
+          nodeStatus.textContent = "Forwarded";
+        }
+      }
+
+      decision.dataset.decisionState = "approved";
+      decisionLabel.textContent = "Approved · illustrative";
+
+      const issuerStatus =
+        nodes.at(-1)?.querySelector<HTMLElement>("[data-node-status]");
+      if (issuerStatus) issuerStatus.textContent = "Approved";
+
+      if (liveStatus) {
+        liveStatus.textContent =
+          "The fictional issuer approved the request. The response is returning.";
+      }
+
+      await wait(reducedMotion ? 0 : 700);
+      demonstration.dataset.phase = "returning";
+
+      for (let index = nodes.length - 1; index >= 0; index -= 1) {
+        nodes.forEach((node) => node.classList.remove("is-current"));
+
+        const node = nodes[index];
+        const name = node.dataset.nodeName ?? `step ${index + 1}`;
+        const nodeStatus =
+          node.querySelector<HTMLElement>("[data-node-status]");
+
+        node.classList.add("is-current");
+        setProgress(index);
+
+        if (nodeStatus) {
+          nodeStatus.textContent =
+            index === 0 ? "Approval returned" : "Response received";
+        }
+
+        if (liveStatus) {
+          liveStatus.textContent = `Approval response reached ${name}.`;
+        }
+
+        await wait(stepDelay);
+      }
+
+      nodes.forEach((node) => node.classList.remove("is-current"));
+      demonstration.dataset.phase = "complete";
+      relay.setAttribute("aria-busy", "false");
+      runButton.setAttribute("aria-disabled", "false");
+
+      if (runLabel) runLabel.textContent = "Run model again";
+      if (liveStatus) {
+        liveStatus.textContent =
+          "Authorization model complete. Approval returned to the merchant; settlement has not been modeled.";
+      }
+
+      running = false;
+    });
+  });
+</script>
+
+<style>
+  .authorization {
+    --authorization-paper: #f1eee7;
+    --authorization-ink: #0b0d10;
+    --authorization-graphite: #15181c;
+    --authorization-gold: #d9ac4a;
+    --authorization-signal: #ff5a36;
+
+    color: var(--authorization-paper);
+    background:
+      radial-gradient(
+        circle at 82% 20%,
+        rgb(217 172 74 / 13%),
+        transparent 30rem
+      ),
+      #111317;
+    border-top: 1px solid rgb(241 238 231 / 14%);
+  }
+
+  .authorization__inner {
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+    padding-block: clamp(5rem, 10vw, 10rem);
+  }
+
+  .chapter-intro {
+    display: grid;
+    grid-template-columns: 0.45fr 1.2fr 0.65fr;
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: start;
+  }
+
+  .chapter-intro__meta {
+    display: grid;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    color: var(--authorization-gold);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .chapter-intro h2 {
+    max-width: 10ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 8vw, 8rem);
+    font-weight: 400;
+    line-height: 0.86;
+  }
+
+  .chapter-intro__lead {
+    margin: 2rem 0 0;
+    color: rgb(241 238 231 / 62%);
+    line-height: 1.7;
+  }
+
+  .authorization-model {
+    margin-top: clamp(4rem, 8vw, 8rem);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .model-heading,
+  .panel-heading {
+    min-height: 3rem;
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: rgb(241 238 231 / 52%);
+    border-bottom: 1px solid rgb(241 238 231 / 14%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .relay {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--authorization-graphite);
+  }
+
+  .relay-path {
+    position: relative;
+  }
+
+  .relay-track {
+    position: absolute;
+    top: 1.1rem;
+    left: 10%;
+    width: 80%;
+    height: 1px;
+    overflow: visible;
+    background: rgb(241 238 231 / 18%);
+  }
+
+  .relay-track span {
+    position: relative;
+    display: block;
+    width: var(--relay-progress, 0%);
+    height: 100%;
+    background: var(--authorization-gold);
+    transition: width 420ms ease;
+  }
+
+  .relay-track span::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -0.35rem;
+    width: 0.7rem;
+    aspect-ratio: 1;
+    background: var(--authorization-gold);
+    border-radius: 50%;
+    box-shadow: 0 0 1rem rgb(217 172 74 / 75%);
+    transform: translateY(-50%);
+  }
+
+  .relay-nodes {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    list-style: none;
+  }
+
+  .relay-node {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .relay-node__marker {
+    width: 2.2rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    display: grid;
+    place-items: center;
+    color: rgb(241 238 231 / 55%);
+    background: var(--authorization-graphite);
+    border: 1px solid rgb(241 238 231 / 30%);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      transform 200ms ease;
+  }
+
+  .relay-node.is-visited .relay-node__marker {
+    color: var(--authorization-ink);
+    background: var(--authorization-gold);
+    border-color: var(--authorization-gold);
+  }
+
+  .relay-node.is-current .relay-node__marker {
+    transform: scale(1.2);
+  }
+
+  .relay-node__copy {
+    margin-top: 1.5rem;
+  }
+
+  .relay-node h3 {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .relay-node p {
+    margin: 0.7rem auto 0;
+    max-width: 16rem;
+    color: rgb(241 238 231 / 45%);
+    font-size: 0.7rem;
+    line-height: 1.55;
+  }
+
+  .relay-node__copy > span {
+    margin-top: 1rem;
+    display: block;
+    color: var(--authorization-gold);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .decision {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    border-top: 1px solid rgb(241 238 231 / 14%);
+  }
+
+  .decision__status {
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgb(241 238 231 / 5%);
+    border: 1px solid rgb(241 238 231 / 12%);
+  }
+
+  .decision__icon {
+    width: 2.5rem;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+  }
+
+  .decision__status p {
+    margin: 0 0 0.35rem;
+    color: rgb(241 238 231 / 45%);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .decision__status strong {
+    font-size: 0.9rem;
+  }
+
+  .decision__status[data-decision-state="pending"] {
+    color: var(--authorization-gold);
+  }
+
+  .decision__status[data-decision-state="approved"] {
+    color: #9fd49f;
+    border-color: rgb(159 212 159 / 45%);
+  }
+
+  .decision__control button {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--authorization-ink);
+    background: var(--authorization-gold);
+    border: 0;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .decision__control button[aria-disabled="true"] {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  .decision__control button:focus-visible {
+    outline: 3px solid var(--authorization-paper);
+    outline-offset: 4px;
+  }
+
+  .decision__control p,
+  .relay-status {
+    color: rgb(241 238 231 / 48%);
+    font-size: 0.68rem;
+    line-height: 1.55;
+  }
+
+  .decision__control p {
+    margin: 0.8rem 0 0;
+  }
+
+  .relay-status {
+    min-height: 1.55em;
+    margin: 1.5rem 0 0;
+    font-family: var(--font-mono);
+  }
+
+  .message-model {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: rgb(241 238 231 / 16%);
+    border: 1px solid rgb(241 238 231 / 16%);
+    border-top: 0;
+  }
+
+  .message-model article {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: #111317;
+  }
+
+  .message-model__heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--authorization-gold);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .message-model dl {
+    margin: 2rem 0 0;
+  }
+
+  .message-model dl div {
+    padding-block: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid rgb(241 238 231 / 12%);
+    font-size: 0.75rem;
+  }
+
+  .message-model dd {
+    margin: 0;
+    color: rgb(241 238 231 / 52%);
+    font-family: var(--font-mono);
+    text-align: right;
+  }
+
+  .authorization-note {
+    margin-top: clamp(4rem, 8vw, 7rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .authorization-note p {
+    margin: 0;
+    color: rgb(241 238 231 / 60%);
+    line-height: 1.7;
+  }
+
+  .authorization-note > div:first-child p {
+    color: var(--authorization-gold);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .authorization-note h3 {
+    max-width: 15ch;
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .authorization-note__sources {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .authorization-note__sources a {
+    padding: 0.65rem 0.8rem;
+    color: var(--authorization-paper);
+    border: 1px solid rgb(241 238 231 / 24%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .authorization-note__sources a:hover {
+    border-color: var(--authorization-gold);
+  }
+
+  .authorization-note__sources a:focus-visible {
+    outline: 2px solid var(--authorization-gold);
+    outline-offset: 3px;
+  }
+
+  .next-system {
+    margin-top: clamp(5rem, 10vw, 9rem);
+    padding-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border-top: 1px solid rgb(241 238 231 / 18%);
+  }
+
+  .next-system p {
+    margin: 0;
+    color: rgb(241 238 231 / 58%);
+    line-height: 1.7;
+  }
+
+  .next-system div > p {
+    margin-bottom: 0.8rem;
+    color: var(--authorization-gold);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .next-system h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 5vw, 4.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  @media (max-width: 900px) {
+    .chapter-intro {
+      grid-template-columns: 1fr;
+    }
+
+    .chapter-intro__lead {
+      max-width: 36rem;
+      margin-top: 0;
+    }
+
+    .relay-track {
+      top: 1.1rem;
+      bottom: 1.1rem;
+      left: 1.1rem;
+      width: 1px;
+      height: auto;
+    }
+
+    .relay-track span {
+      width: 100%;
+      height: var(--relay-progress, 0%);
+      transition: height 420ms ease;
+    }
+
+    .relay-track span::after {
+      top: auto;
+      right: 50%;
+      bottom: -0.35rem;
+      transform: translateX(50%);
+    }
+
+    .relay-nodes {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .relay-node {
+      display: grid;
+      grid-template-columns: 2.2rem 1fr;
+      gap: 1.2rem;
+      text-align: left;
+    }
+
+    .relay-node__marker {
+      margin: 0;
+    }
+
+    .relay-node__copy {
+      margin-top: 0;
+    }
+
+    .relay-node p {
+      margin-inline: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .authorization__inner {
+      width: min(100% - 1.25rem, 82rem);
+    }
+
+    .decision,
+    .message-model,
+    .authorization-note,
+    .next-system {
+      grid-template-columns: 1fr;
+    }
+
+    .model-heading,
+    .message-model dl div {
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .relay-track span,
+    .relay-node__marker {
+      transition: none;
+    }
+  }
+</style>
