@@ -1,0 +1,1210 @@
+---
+type RecordSnapshot = {
+  id: string;
+  status: string;
+  role: string;
+  state: "active" | "changed" | "evidence" | "reference" | "review" | "dormant";
+  relevant: boolean;
+};
+
+type Moment = {
+  id: string;
+  number: string;
+  time: string;
+  label: string;
+  title: string;
+  description: string;
+  principle: string;
+  question: string;
+  answer: string;
+  records: RecordSnapshot[];
+};
+
+const recordDefinitions = [
+  {
+    id: "order",
+    number: "01",
+    label: "Order record",
+    thread: "data",
+  },
+  {
+    id: "payment",
+    number: "02",
+    label: "Payment record",
+    thread: "financial",
+  },
+  {
+    id: "fulfillment",
+    number: "03",
+    label: "Fulfillment record",
+    thread: "physical",
+  },
+  {
+    id: "parcel",
+    number: "04",
+    label: "Parcel events",
+    thread: "physical",
+  },
+  {
+    id: "communication",
+    number: "05",
+    label: "Customer communication",
+    thread: "digital",
+  },
+] as const;
+
+const moments: Moment[] = [
+  {
+    id: "delivery",
+    number: "01",
+    time: "At delivery",
+    label: "Delivered",
+    title: "The parcel arrives. The records remain.",
+    description:
+      "A delivery event can complete the visible journey while the systems behind it retain a history of what was ordered, charged, prepared, moved, and communicated.",
+    principle:
+      "Completion changes a record’s role. It does not automatically erase its history.",
+    question: "What can explain the completed transaction?",
+    answer:
+      "The order, fulfillment, and parcel events now form a connected account of what the system believes happened.",
+    records: [
+      {
+        id: "order",
+        status: "Fulfilled",
+        role: "Anchors the products, amount, destination, and later adjustments.",
+        state: "active",
+        relevant: true,
+      },
+      {
+        id: "payment",
+        status: "Payment recorded",
+        role: "Preserves the payment events associated with the order.",
+        state: "reference",
+        relevant: false,
+      },
+      {
+        id: "fulfillment",
+        status: "Completed",
+        role: "Records the pick, pack, and carrier handoff workflow.",
+        state: "evidence",
+        relevant: true,
+      },
+      {
+        id: "parcel",
+        status: "Delivered",
+        role: "Adds the carrier’s final observed delivery event.",
+        state: "evidence",
+        relevant: true,
+      },
+      {
+        id: "communication",
+        status: "Notice sent",
+        role: "Records the confirmation or delivery message shown to the customer.",
+        state: "reference",
+        relevant: false,
+      },
+    ],
+  },
+  {
+    id: "return",
+    number: "02",
+    time: "If returned",
+    label: "Return",
+    title: "The forward journey becomes a reverse workflow.",
+    description:
+      "A return does not recreate the transaction from nothing. Existing records are reread, linked to a return request, and used to coordinate another physical journey.",
+    principle:
+      "The same order can generate a second operational system moving in the opposite direction.",
+    question: "Which records become instructions again?",
+    answer:
+      "The order identifies the item, the request supplies context, and fulfillment and parcel systems coordinate the reverse movement.",
+    records: [
+      {
+        id: "order",
+        status: "Return opened",
+        role: "Links the returned item and requested resolution to the original order.",
+        state: "changed",
+        relevant: true,
+      },
+      {
+        id: "payment",
+        status: "Original charge",
+        role: "Remains the financial reference for a possible refund.",
+        state: "reference",
+        relevant: false,
+      },
+      {
+        id: "fulfillment",
+        status: "Reverse flow",
+        role: "Creates receiving, inspection, and disposition work.",
+        state: "active",
+        relevant: true,
+      },
+      {
+        id: "parcel",
+        status: "Return journey",
+        role: "Creates another trail of carrier observations.",
+        state: "active",
+        relevant: true,
+      },
+      {
+        id: "communication",
+        status: "Request recorded",
+        role: "Preserves the customer’s request and the instructions they received.",
+        state: "evidence",
+        relevant: true,
+      },
+    ],
+  },
+  {
+    id: "refund",
+    number: "03",
+    time: "If refunded",
+    label: "Refund",
+    title: "Money moves back without deleting the first movement.",
+    description:
+      "A refund is represented as another financial event connected to the original payment. The surrounding order history is updated so the new state can be explained.",
+    principle:
+      "Reversal is usually an additional record—not the disappearance of the original event.",
+    question: "What must change together?",
+    answer:
+      "The payment state, order financial summary, and customer-facing confirmation must agree about what was returned.",
+    records: [
+      {
+        id: "order",
+        status: "Summary updated",
+        role: "Shows the refund alongside the order’s original financial history.",
+        state: "changed",
+        relevant: true,
+      },
+      {
+        id: "payment",
+        status: "Refund recorded",
+        role: "Links the returned amount to the original payment.",
+        state: "active",
+        relevant: true,
+      },
+      {
+        id: "fulfillment",
+        status: "Disposition recorded",
+        role: "May explain whether returned inventory was received or restocked.",
+        state: "reference",
+        relevant: false,
+      },
+      {
+        id: "parcel",
+        status: "Prior evidence",
+        role: "Can provide context without being the financial instruction itself.",
+        state: "evidence",
+        relevant: false,
+      },
+      {
+        id: "communication",
+        status: "Confirmation sent",
+        role: "Explains the refund state and expected next step to the customer.",
+        state: "evidence",
+        relevant: true,
+      },
+    ],
+  },
+  {
+    id: "dispute",
+    number: "04",
+    time: "If disputed",
+    label: "Dispute",
+    title: "The transaction becomes an evidence question.",
+    description:
+      "A dispute can cause several systems to be read together: what was ordered, how payment was processed, what was fulfilled, where the parcel went, and what was communicated.",
+    principle:
+      "Records created for operations can later become evidence.",
+    question: "What can support or challenge the claim?",
+    answer:
+      "No single record tells the complete story. The explanation is assembled from records produced by different systems at different times.",
+    records: [
+      {
+        id: "order",
+        status: "Evidence source",
+        role: "Supplies the item, amount, customer, and order history.",
+        state: "evidence",
+        relevant: true,
+      },
+      {
+        id: "payment",
+        status: "Disputed",
+        role: "Carries the dispute state, reason, deadlines, and financial outcome.",
+        state: "changed",
+        relevant: true,
+      },
+      {
+        id: "fulfillment",
+        status: "Proof requested",
+        role: "Can show whether and how the merchant prepared the order.",
+        state: "evidence",
+        relevant: true,
+      },
+      {
+        id: "parcel",
+        status: "Delivery evidence",
+        role: "Supplies carrier observations associated with the shipment.",
+        state: "evidence",
+        relevant: true,
+      },
+      {
+        id: "communication",
+        status: "Context requested",
+        role: "Can show notices, support exchanges, and attempted resolution.",
+        state: "evidence",
+        relevant: true,
+      },
+    ],
+  },
+  {
+    id: "retention",
+    number: "05",
+    time: "At policy review",
+    label: "Review",
+    title: "Persistence must still have a purpose.",
+    description:
+      "A record being useful does not mean every detail should remain forever. Systems need rules for retention, access, minimization, deletion, or anonymization.",
+    principle:
+      "Record life should follow a defined purpose, policy, and applicable obligation.",
+    question: "What should remain—and why?",
+    answer:
+      "Each record family should be reviewed independently. Operational usefulness, financial accountability, customer support, and privacy do not always require the same data.",
+    records: [
+      {
+        id: "order",
+        status: "Purpose reviewed",
+        role: "Retain, minimize, archive, or remove according to a defined purpose.",
+        state: "review",
+        relevant: true,
+      },
+      {
+        id: "payment",
+        status: "Purpose reviewed",
+        role: "Financial records follow applicable operational and compliance rules.",
+        state: "review",
+        relevant: true,
+      },
+      {
+        id: "fulfillment",
+        status: "Operational use ended",
+        role: "Fine-grained task data might no longer serve its original purpose.",
+        state: "dormant",
+        relevant: false,
+      },
+      {
+        id: "parcel",
+        status: "Historical events",
+        role: "Tracking history should not be kept merely because storage is available.",
+        state: "dormant",
+        relevant: false,
+      },
+      {
+        id: "communication",
+        status: "Minimization review",
+        role: "Customer context should remain only while a legitimate purpose requires it.",
+        state: "review",
+        relevant: true,
+      },
+    ],
+  },
+];
+
+const initialMoment = moments.find((moment) => moment.id === "delivery")!;
+const initialSnapshots = new Map(
+  initialMoment.records.map((record) => [record.id, record]),
+);
+---
+
+<section
+  id="transaction-afterlife"
+  class="transaction-afterlife"
+  data-transaction-afterlife
+  data-moments={JSON.stringify(moments)}
+  aria-labelledby="afterlife-title"
+>
+  <div class="afterlife-shell">
+    <header class="chapter-heading">
+      <div class="chapter-number" aria-hidden="true">
+        <span>Chapter</span>
+        <strong>07</strong>
+      </div>
+
+      <div class="chapter-introduction">
+        <p class="eyebrow">Record afterlife / persistence and revision</p>
+
+        <h2 id="afterlife-title">
+        The transaction{" "}
+        <em>outlives</em>{" "}
+        the click.
+        </h2>
+
+        <p>
+          Delivery can finish the visible journey. Behind it, records continue
+          to explain, reverse, contest, and remember what happened.
+        </p>
+      </div>
+    </header>
+
+    <div class="moment-section">
+      <div class="moment-section__heading">
+        <div>
+          <p class="eyebrow">Time lens</p>
+          <h3>Move the transaction into its possible futures.</h3>
+        </div>
+
+        <p>
+          Select an event to see which earlier records become active,
+          supporting, or subject to review.
+        </p>
+      </div>
+
+      <div class="moment-selector" role="group" aria-label="Transaction future">
+        {
+          moments.map((moment, index) => (
+            <button
+              type="button"
+              class="moment-button"
+              data-moment-button={moment.id}
+              aria-pressed={index === 0 ? "true" : "false"}
+            >
+              <span>{moment.number}</span>
+              <strong>{moment.label}</strong>
+              <small>{moment.time}</small>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="afterlife-experience">
+      <div class="record-field">
+        <div class="record-field__header">
+          <div>
+            <p class="eyebrow">Persistent record field</p>
+            <h3>What the event rereads</h3>
+          </div>
+
+          <p class="record-count">
+            <strong data-record-count>03</strong>
+            <span>records in focus</span>
+          </p>
+        </div>
+
+        <ol class="record-list">
+          {
+            recordDefinitions.map((definition) => {
+              const snapshot = initialSnapshots.get(definition.id)!;
+
+              return (
+                <li
+                  class="record-card"
+                  data-record-card={definition.id}
+                  data-thread={definition.thread}
+                  data-state={snapshot.state}
+                  data-relevant={snapshot.relevant ? "true" : "false"}
+                >
+                  <span class="record-card__number">{definition.number}</span>
+
+                  <div class="record-card__body">
+                    <p>{definition.label}</p>
+                    <strong data-record-state>{snapshot.status}</strong>
+                    <span data-record-role>{snapshot.role}</span>
+                  </div>
+
+                  <span class="record-card__signal" aria-hidden="true" />
+                </li>
+              );
+            })
+          }
+        </ol>
+      </div>
+
+      <aside class="event-inspector" aria-live="polite" aria-atomic="true">
+        <div class="event-inspector__meta">
+          <span data-event-number>{initialMoment.number}</span>
+          <p data-event-time>{initialMoment.time}</p>
+        </div>
+
+        <div class="event-inspector__content">
+          <p class="eyebrow" data-event-label>{initialMoment.label}</p>
+          <h3 data-event-title>{initialMoment.title}</h3>
+          <p data-event-description>{initialMoment.description}</p>
+        </div>
+
+        <div class="event-principle">
+          <span>System principle</span>
+          <p data-event-principle>{initialMoment.principle}</p>
+        </div>
+
+        <div class="event-question">
+          <p data-event-question>{initialMoment.question}</p>
+          <strong data-event-answer>{initialMoment.answer}</strong>
+        </div>
+      </aside>
+    </div>
+
+    <aside class="evidence-note" aria-labelledby="afterlife-evidence-title">
+      <div>
+        <p class="eyebrow">Evidence note</p>
+        <h3 id="afterlife-evidence-title">
+          This is a lifecycle model, not a retention schedule.
+        </h3>
+      </div>
+
+      <p>
+        Actual retention, deletion, and access rules depend on purpose,
+        platform configuration, contracts, organizational policy, and
+        applicable law. The model shows why records may be revisited—not how
+        long every organization should keep them.
+      </p>
+    </aside>
+
+    <div class="sources">
+      <p class="eyebrow">Primary references</p>
+
+      <ul>
+        <li>
+          <a
+            href="https://help.shopify.com/en/manual/fulfillment/managing-orders/managing-order-details"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Shopify Help Center — order details and timeline
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://docs.stripe.com/refunds"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Stripe Documentation — refunds
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://docs.stripe.com/disputes/responding"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Stripe Documentation — responding to disputes
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+            target="_blank"
+            rel="noreferrer"
+          >
+            EUR-Lex — General Data Protection Regulation
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <footer class="investigation-conclusion">
+      <p class="eyebrow">Investigation 001 / complete</p>
+
+      <p class="conclusion-statement">
+        “Buy Now” is not a moment. It is an instruction that becomes
+        <em>records, decisions, labor, movement, and memory.</em>
+      </p>
+
+      <div class="conclusion-actions">
+        <a href="#investigation-opening">Return to the surface</a>
+        <a href="/">Back to the atlas</a>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<script>
+  type RecordSnapshot = {
+    id: string;
+    status: string;
+    role: string;
+    state: string;
+    relevant: boolean;
+  };
+
+  type Moment = {
+    id: string;
+    number: string;
+    time: string;
+    label: string;
+    title: string;
+    description: string;
+    principle: string;
+    question: string;
+    answer: string;
+    records: RecordSnapshot[];
+  };
+
+  const experiences = document.querySelectorAll<HTMLElement>(
+    "[data-transaction-afterlife]",
+  );
+
+  experiences.forEach((experience) => {
+    const encodedMoments = experience.dataset.moments;
+
+    if (!encodedMoments) return;
+
+    let moments: Moment[];
+
+    try {
+      moments = JSON.parse(encodedMoments) as Moment[];
+    } catch {
+      return;
+    }
+
+    const buttons = Array.from(
+      experience.querySelectorAll<HTMLButtonElement>("[data-moment-button]"),
+    );
+
+    const recordCards = Array.from(
+      experience.querySelectorAll<HTMLElement>("[data-record-card]"),
+    );
+
+    const count = experience.querySelector<HTMLElement>("[data-record-count]");
+    const eventNumber =
+      experience.querySelector<HTMLElement>("[data-event-number]");
+    const eventTime =
+      experience.querySelector<HTMLElement>("[data-event-time]");
+    const eventLabel =
+      experience.querySelector<HTMLElement>("[data-event-label]");
+    const eventTitle =
+      experience.querySelector<HTMLElement>("[data-event-title]");
+    const eventDescription = experience.querySelector<HTMLElement>(
+      "[data-event-description]",
+    );
+    const eventPrinciple = experience.querySelector<HTMLElement>(
+      "[data-event-principle]",
+    );
+    const eventQuestion = experience.querySelector<HTMLElement>(
+      "[data-event-question]",
+    );
+    const eventAnswer =
+      experience.querySelector<HTMLElement>("[data-event-answer]");
+
+    const setMoment = (id: string) => {
+      const moment = moments.find((entry) => entry.id === id);
+
+      if (!moment) return;
+
+      experience.dataset.activeMoment = moment.id;
+
+      buttons.forEach((button) => {
+        button.setAttribute(
+          "aria-pressed",
+          button.dataset.momentButton === moment.id ? "true" : "false",
+        );
+      });
+
+      recordCards.forEach((card) => {
+        const record = moment.records.find(
+          (entry) => entry.id === card.dataset.recordCard,
+        );
+
+        if (!record) return;
+
+        card.dataset.state = record.state;
+        card.dataset.relevant = record.relevant ? "true" : "false";
+
+        const state = card.querySelector<HTMLElement>("[data-record-state]");
+        const role = card.querySelector<HTMLElement>("[data-record-role]");
+
+        if (state) state.textContent = record.status;
+        if (role) role.textContent = record.role;
+      });
+
+      const relevantCount = moment.records.filter(
+        (record) => record.relevant,
+      ).length;
+
+      if (count) count.textContent = String(relevantCount).padStart(2, "0");
+      if (eventNumber) eventNumber.textContent = moment.number;
+      if (eventTime) eventTime.textContent = moment.time;
+      if (eventLabel) eventLabel.textContent = moment.label;
+      if (eventTitle) eventTitle.textContent = moment.title;
+      if (eventDescription) eventDescription.textContent = moment.description;
+      if (eventPrinciple) eventPrinciple.textContent = moment.principle;
+      if (eventQuestion) eventQuestion.textContent = moment.question;
+      if (eventAnswer) eventAnswer.textContent = moment.answer;
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.momentButton;
+
+        if (id) setMoment(id);
+      });
+    });
+  });
+</script>
+
+<style>
+  .transaction-afterlife {
+    position: relative;
+    overflow: clip;
+    color: #f1eee7;
+    background:
+      radial-gradient(circle at 84% 18%, rgb(165 132 243 / 13%), transparent 28rem),
+      radial-gradient(circle at 8% 72%, rgb(255 90 54 / 10%), transparent 32rem),
+      #0b0d10;
+    border-top: 1px solid rgb(241 238 231 / 14%);
+  }
+
+  .transaction-afterlife::before {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(241 238 231 / 3%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(241 238 231 / 3%) 1px, transparent 1px);
+    background-size: 4rem 4rem;
+    mask-image: linear-gradient(to bottom, black, transparent 72%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .afterlife-shell {
+    position: relative;
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+    padding-block: clamp(5rem, 10vw, 9rem) clamp(4rem, 8vw, 7rem);
+  }
+
+  .chapter-heading {
+    display: grid;
+    grid-template-columns: minmax(7rem, 0.28fr) minmax(0, 1fr);
+    gap: clamp(2rem, 7vw, 8rem);
+    align-items: start;
+  }
+
+  .chapter-number {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .chapter-number span,
+  .eyebrow,
+  .record-count span,
+  .event-principle span {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .chapter-number span,
+  .eyebrow {
+    color: rgb(241 238 231 / 48%);
+  }
+
+  .chapter-number strong {
+    color: #ff5a36;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 9vw, 8rem);
+    font-weight: 400;
+    line-height: 0.8;
+  }
+
+  .chapter-introduction {
+    max-width: 58rem;
+  }
+
+  .chapter-introduction h2 {
+    max-width: 12ch;
+    margin: 1.1rem 0 1.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(3.7rem, 9vw, 8rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  .chapter-introduction h2 em,
+  .conclusion-statement em {
+    color: #ff5a36;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .chapter-introduction > p:last-child {
+    max-width: 42rem;
+    margin: 0;
+    color: rgb(241 238 231 / 68%);
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    line-height: 1.65;
+  }
+
+  .moment-section {
+    margin-top: clamp(5rem, 10vw, 9rem);
+  }
+
+  .moment-section__heading {
+    padding-bottom: 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.55fr);
+    gap: 2rem;
+    align-items: end;
+    border-bottom: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .moment-section__heading h3,
+  .record-field__header h3,
+  .evidence-note h3 {
+    margin: 0.55rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .moment-section__heading > p {
+    max-width: 31rem;
+    margin: 0;
+    color: rgb(241 238 231 / 56%);
+    line-height: 1.6;
+  }
+
+  .moment-selector {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .moment-button {
+    min-width: 0;
+    min-height: 8.5rem;
+    padding: 1rem;
+    display: grid;
+    align-content: space-between;
+    gap: 0.7rem;
+    color: rgb(241 238 231 / 50%);
+    background: transparent;
+    border: 0;
+    border-inline-start: 1px solid rgb(241 238 231 / 12%);
+    border-bottom: 1px solid rgb(241 238 231 / 12%);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .moment-button:last-child {
+    border-inline-end: 1px solid rgb(241 238 231 / 12%);
+  }
+
+  .moment-button > span,
+  .record-card__number,
+  .event-inspector__meta > span {
+    color: #ff5a36;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+  }
+
+  .moment-button strong {
+    align-self: end;
+    overflow: hidden;
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .moment-button small {
+    color: rgb(241 238 231 / 38%);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .moment-button:hover {
+    color: #f1eee7;
+    background: rgb(241 238 231 / 4%);
+  }
+
+  .moment-button[aria-pressed="true"] {
+    color: #f1eee7;
+    background: rgb(255 90 54 / 10%);
+    box-shadow: inset 0 -2px #ff5a36;
+  }
+
+  .moment-button:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid #ff5a36;
+    outline-offset: -3px;
+  }
+
+  .afterlife-experience {
+    margin-top: clamp(3rem, 7vw, 6rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(19rem, 0.72fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .record-field__header {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    align-items: end;
+  }
+
+  .record-field__header h3 {
+    font-size: clamp(2rem, 3vw, 2.8rem);
+  }
+
+  .record-count {
+    margin: 0;
+    display: grid;
+    justify-items: end;
+    gap: 0.25rem;
+  }
+
+  .record-count strong {
+    color: #ff5a36;
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 400;
+    line-height: 0.8;
+  }
+
+  .record-count span {
+    color: rgb(241 238 231 / 42%);
+    white-space: nowrap;
+  }
+
+  .record-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid rgb(241 238 231 / 14%);
+    list-style: none;
+  }
+
+  .record-card {
+    --record-color: #a584f3;
+
+    position: relative;
+    padding: 1.2rem 1rem;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: start;
+    border-bottom: 1px solid rgb(241 238 231 / 12%);
+    opacity: 0.42;
+    transition:
+      opacity 220ms ease,
+      background-color 220ms ease,
+      transform 220ms ease;
+  }
+
+  .record-card[data-thread="financial"] {
+    --record-color: #d9ac4a;
+  }
+
+  .record-card[data-thread="physical"] {
+    --record-color: #d96a45;
+  }
+
+  .record-card[data-thread="digital"] {
+    --record-color: #5687ff;
+  }
+
+  .record-card[data-relevant="true"] {
+    background: rgb(241 238 231 / 4%);
+    opacity: 1;
+    transform: translateX(0.4rem);
+  }
+
+  .record-card__number {
+    color: var(--record-color);
+    padding-top: 0.2rem;
+  }
+
+  .record-card__body {
+    min-width: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .record-card__body p {
+    margin: 0;
+    color: rgb(241 238 231 / 42%);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .record-card__body strong {
+    font-size: 0.95rem;
+  }
+
+  .record-card__body > span {
+    max-width: 40rem;
+    color: rgb(241 238 231 / 52%);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  .record-card__signal {
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-top: 0.3rem;
+    background: transparent;
+    border: 1px solid var(--record-color);
+    border-radius: 50%;
+  }
+
+  .record-card[data-relevant="true"] .record-card__signal {
+    background: var(--record-color);
+    box-shadow: 0 0 1rem var(--record-color);
+  }
+
+  .event-inspector {
+    position: sticky;
+    top: 6.5rem;
+    min-height: 34rem;
+    padding: clamp(1.5rem, 3vw, 2.4rem);
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+    background: #f1eee7;
+    color: #0b0d10;
+  }
+
+  .event-inspector__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .event-inspector__meta > span {
+    font-size: 0.72rem;
+  }
+
+  .event-inspector__meta p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .event-inspector .eyebrow {
+    color: rgb(11 13 16 / 48%);
+  }
+
+  .event-inspector__content h3 {
+    margin: 0.7rem 0 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 4vw, 4.1rem);
+    font-weight: 400;
+    line-height: 0.9;
+  }
+
+  .event-inspector__content > p:last-child {
+    margin: 0;
+    color: rgb(11 13 16 / 66%);
+    line-height: 1.6;
+  }
+
+  .event-principle,
+  .event-question {
+    padding-top: 1.2rem;
+    border-top: 1px solid rgb(11 13 16 / 18%);
+  }
+
+  .event-principle span {
+    color: rgb(11 13 16 / 48%);
+  }
+
+  .event-principle p {
+    margin: 0.65rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.15;
+  }
+
+  .event-question p {
+    margin: 0 0 0.65rem;
+    color: #ff5a36;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .event-question strong {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .evidence-note {
+    margin-top: clamp(5rem, 10vw, 9rem);
+    padding-top: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(18rem, 1fr);
+    gap: clamp(2rem, 7vw, 7rem);
+    border-top: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .evidence-note h3 {
+    max-width: 13ch;
+  }
+
+  .evidence-note > p {
+    max-width: 37rem;
+    margin: 0;
+    color: rgb(241 238 231 / 60%);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .sources {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(241 238 231 / 12%);
+  }
+
+  .sources ul {
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 2rem;
+    list-style: none;
+  }
+
+  .sources a {
+    color: rgb(241 238 231 / 56%);
+    font-size: 0.76rem;
+    text-decoration-color: rgb(241 238 231 / 26%);
+    text-underline-offset: 0.3rem;
+  }
+
+  .sources a:hover {
+    color: #f1eee7;
+  }
+
+  .sources a:focus-visible,
+  .conclusion-actions a:focus-visible {
+    outline: 2px solid #ff5a36;
+    outline-offset: 0.3rem;
+  }
+
+  .investigation-conclusion {
+    margin-top: clamp(6rem, 14vw, 13rem);
+    padding-top: 2rem;
+    border-top: 1px solid rgb(241 238 231 / 18%);
+  }
+
+.conclusion-statement {
+  max-width: 65rem;
+  margin: clamp(2rem, 4vw, 3.5rem) 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5vw, 4.8rem);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+  .conclusion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 2rem;
+  }
+
+  .conclusion-actions a {
+    color: #f1eee7;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-decoration-color: #ff5a36;
+    text-underline-offset: 0.4rem;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 760px) {
+    .afterlife-shell {
+      width: min(100% - 1.25rem, 82rem);
+    }
+
+    .chapter-heading,
+    .moment-section__heading,
+    .afterlife-experience,
+    .evidence-note {
+      grid-template-columns: 1fr;
+    }
+
+    .chapter-heading {
+      gap: 2.5rem;
+    }
+
+    .chapter-number {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+    }
+
+    .chapter-number strong {
+      font-size: 4rem;
+    }
+
+    .chapter-introduction h2 {
+      font-size: clamp(3.4rem, 17vw, 5.5rem);
+    }
+
+    .moment-section__heading {
+      align-items: start;
+    }
+
+    .moment-selector {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .moment-button {
+      min-height: 7.2rem;
+      border-inline-end: 1px solid rgb(241 238 231 / 12%);
+    }
+
+    .moment-button:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .event-inspector {
+      position: static;
+      min-height: auto;
+    }
+
+    .record-card {
+      padding-inline: 0.7rem;
+      grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+      gap: 0.7rem;
+    }
+
+    .record-card[data-relevant="true"] {
+      transform: none;
+    }
+
+    .sources ul {
+      grid-template-columns: 1fr;
+    }
+
+    .conclusion-statement {
+    font-size: clamp(2.5rem, 10vw, 3.6rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .moment-button,
+    .record-card {
+      transition: none;
+    }
+  }
+</style>

@@ -42,6 +42,12 @@ const chapters = [
     label: "Parcel",
     thread: "physical",
   },
+  {
+  id: "transaction-afterlife",
+  number: "07",
+  label: "Afterlife",
+  thread: "surface",
+},
 ];
 ---
 
@@ -75,7 +81,7 @@ const chapters = [
     </ol>
 
     <p class="chapter-nav__status">
-      <strong>06</strong>
+      <strong>07</strong>
       <span>/ 07 mapped</span>
     </p>
   </div>
@@ -279,7 +285,7 @@ const chapters = [
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     list-style: none;
   }
 
@@ -363,7 +369,8 @@ const chapters = [
   :global(#payment-authorization),
   :global(#order-splits),
   :global(#labor-translation),
-  :global(#parcel-network) {
+  :global(#parcel-network),
+  :global(#transaction-afterlife) {
     scroll-margin-top: 5.5rem;
   }
 
@@ -414,8 +421,8 @@ const chapters = [
     :global(#payment-authorization),
     :global(#order-splits),
     :global(#labor-translation),
-    :global(#parcel-network) {
+    :global(#parcel-network),
+    :global(#transaction-afterlife) {
       scroll-margin-top: 7rem;
     }
-  }
 </style>
