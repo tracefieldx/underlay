@@ -1,0 +1,310 @@
+---
+const chapters = [
+  {
+    id: "investigation-opening",
+    number: "00",
+    label: "Surface",
+    thread: "surface",
+  },
+  {
+    id: "signal-leaves",
+    number: "01",
+    label: "Signal",
+    thread: "digital",
+  },
+  {
+    id: "merchant-reconstruction",
+    number: "02",
+    label: "Reconstruction",
+    thread: "data",
+  },
+  {
+    id: "payment-authorization",
+    number: "03",
+    label: "Authorization",
+    thread: "financial",
+  },
+];
+---
+
+<nav
+  class="chapter-nav"
+  data-chapter-navigator
+  aria-label="Investigation chapters"
+>
+  <div class="chapter-nav__inner">
+    <div class="chapter-nav__identity">
+      <span>Investigation 001</span>
+      <strong>Map position</strong>
+    </div>
+
+    <ol>
+      {
+        chapters.map((chapter, index) => (
+          <li>
+            <a
+              href={`#${chapter.id}`}
+              data-chapter-link={chapter.id}
+              data-thread={chapter.thread}
+              aria-current={index === 0 ? "location" : undefined}
+            >
+              <span>{chapter.number}</span>
+              <strong>{chapter.label}</strong>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="chapter-nav__status">
+      <strong>03</strong>
+      <span>/ 07 mapped</span>
+    </p>
+  </div>
+</nav>
+
+<script>
+  const navigators =
+    document.querySelectorAll<HTMLElement>("[data-chapter-navigator]");
+
+  navigators.forEach((navigator) => {
+    const links = Array.from(
+      navigator.querySelectorAll<HTMLAnchorElement>("[data-chapter-link]"),
+    );
+
+    const setActiveChapter = (id: string) => {
+      links.forEach((link) => {
+        const isActive = link.dataset.chapterLink === id;
+
+        if (isActive) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    const initialHash = window.location.hash.slice(1);
+
+    if (initialHash && links.some(
+      (link) => link.dataset.chapterLink === initialHash
+    )) {
+      setActiveChapter(initialHash);
+    }
+
+    links.forEach((link) => {
+      link.addEventListener("click", () => {
+        const id = link.dataset.chapterLink;
+        if (id) setActiveChapter(id);
+      });
+    });
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((first, second) => {
+              const readingLine = window.innerHeight * 0.25;
+
+              return (
+                Math.abs(first.boundingClientRect.top - readingLine) -
+                Math.abs(second.boundingClientRect.top - readingLine)
+              );
+            });
+
+          const activeEntry = visible[0];
+
+          if (activeEntry) {
+            setActiveChapter(activeEntry.target.id);
+          }
+        },
+        {
+          rootMargin: "-20% 0px -65% 0px",
+          threshold: 0,
+        },
+      );
+
+      links.forEach((link) => {
+        const id = link.dataset.chapterLink;
+        const section = id ? document.getElementById(id) : null;
+
+        if (section) observer.observe(section);
+      });
+    }
+  });
+</script>
+
+<style>
+  .chapter-nav {
+    position: sticky;
+    z-index: 30;
+    top: 0;
+    color: #f1eee7;
+    background: rgb(11 13 16 / 94%);
+    border-block: 1px solid rgb(241 238 231 / 15%);
+    backdrop-filter: blur(1rem);
+  }
+
+  .chapter-nav__inner {
+    width: min(100% - 2rem, 82rem);
+    min-height: 4.7rem;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 9rem 1fr auto;
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: center;
+  }
+
+  .chapter-nav__identity {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .chapter-nav__identity span,
+  .chapter-nav__status span {
+    color: rgb(241 238 231 / 48%);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .chapter-nav__identity strong {
+    font-size: 0.76rem;
+  }
+
+  .chapter-nav ol {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+  }
+
+  .chapter-nav li {
+    min-width: 0;
+  }
+
+  .chapter-nav a {
+    --thread-color: #ff5a36;
+
+    min-height: 4.7rem;
+    padding: 0.7rem 0.8rem;
+    display: grid;
+    align-content: center;
+    gap: 0.3rem;
+    color: rgb(241 238 231 / 56%);
+    border-inline-start: 1px solid rgb(241 238 231 / 12%);
+    text-decoration: none;
+  }
+
+  .chapter-nav a[data-thread="digital"] {
+    --thread-color: #5687ff;
+  }
+
+  .chapter-nav a[data-thread="data"] {
+    --thread-color: #a584f3;
+  }
+
+  .chapter-nav a[data-thread="financial"] {
+    --thread-color: #d9ac4a;
+  }
+
+  .chapter-nav a > span {
+    color: var(--thread-color);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+  }
+
+  .chapter-nav a > strong {
+    overflow: hidden;
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chapter-nav a[aria-current="location"] {
+    color: #f1eee7;
+    background: rgb(241 238 231 / 7%);
+    box-shadow: inset 0 -2px var(--thread-color);
+  }
+
+  .chapter-nav a:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--thread-color);
+    outline-offset: -3px;
+  }
+
+  .chapter-nav__status {
+    margin: 0;
+    display: grid;
+    justify-items: end;
+    gap: 0.2rem;
+  }
+
+  .chapter-nav__status strong {
+    color: #ff5a36;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  :global(#investigation-opening),
+  :global(#signal-leaves),
+  :global(#merchant-reconstruction),
+  :global(#payment-authorization) {
+    scroll-margin-top: 5.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .chapter-nav__inner {
+      width: min(100% - 1.25rem, 82rem);
+      min-height: auto;
+      padding-block: 0.65rem;
+      grid-template-columns: 1fr auto;
+      gap: 0.6rem 1rem;
+    }
+
+    .chapter-nav__identity {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+
+    .chapter-nav__identity strong {
+      display: none;
+    }
+
+    .chapter-nav__status {
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+    }
+
+    .chapter-nav ol {
+      grid-column: 1 / -1;
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .chapter-nav li {
+      flex: 0 0 8.5rem;
+    }
+
+    .chapter-nav a {
+      min-height: 3.4rem;
+      padding-block: 0.45rem;
+    }
+
+    :global(#investigation-opening),
+    :global(#signal-leaves),
+    :global(#merchant-reconstruction),
+    :global(#payment-authorization) {
+      scroll-margin-top: 7rem;
+    }
+  }
+</style>
