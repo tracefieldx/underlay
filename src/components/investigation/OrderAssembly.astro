@@ -1,0 +1,696 @@
+---
+const fragments = [
+  {
+    id: "cart",
+    number: "01",
+    name: "Cart",
+    fields: "SKU / quantity / displayed price",
+    description:
+      "Product identifiers, quantity, and the displayed price describe what is being requested. Server-side systems still need to verify them.",
+  },
+  {
+    id: "customer",
+    number: "02",
+    name: "Customer",
+    fields: "Account or guest reference / contact",
+    description:
+      "An account reference or guest contact details connect the request to a reachable buyer. What exists varies by checkout.",
+  },
+  {
+    id: "destination",
+    number: "03",
+    name: "Destination",
+    fields: "Delivery zone / shipping method",
+    description:
+      "A shipping address, region, or delivery choice gives the order a physical destination and can affect later calculations.",
+  },
+  {
+    id: "context",
+    number: "04",
+    name: "Context",
+    fields: "Session / locale / optional signals",
+    description:
+      "Session, locale, attribution, or device-related signals may accompany the request. Their presence varies by implementation.",
+  },
+];
+---
+
+<section
+  id="merchant-reconstruction"
+  class="order-assembly"
+  data-order-assembly
+  data-active-fragment="cart"
+  aria-labelledby="assembly-title"
+>
+  <div class="order-assembly__inner">
+    <header class="chapter-intro">
+      <div class="chapter-intro__meta">
+        <span>Chapter 02</span>
+        <span>Merchant reconstruction</span>
+      </div>
+
+      <div>
+        <p class="eyebrow">A usable representation</p>
+        <h2 id="assembly-title">
+          The merchant reconstructs the order—and a partial version of you.
+        </h2>
+      </div>
+
+      <p class="chapter-intro__lead">
+        The request arrives as structured fragments. Together they describe
+        an item, a buyer reference, a destination, and the context in which
+        the action occurred.
+      </p>
+    </header>
+
+    <div class="assembly-console">
+      <section
+        class="fragment-panel"
+        data-fragment-controls
+        aria-labelledby="fragment-heading"
+      >
+        <div class="panel-heading">
+          <span>Incoming fragments</span>
+          <span>04 detected</span>
+        </div>
+
+        <h3 id="fragment-heading">Inspect the record inputs</h3>
+
+        <div class="fragment-buttons">
+          {
+            fragments.map((fragment, index) => (
+              <button
+                type="button"
+                class="fragment-button"
+                data-fragment-button={fragment.id}
+                data-description={fragment.description}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                <span class="fragment-button__number">
+                  {fragment.number}
+                </span>
+
+                <span class="fragment-button__copy">
+                  <strong>{fragment.name}</strong>
+                  <small>{fragment.fields}</small>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <p
+          class="fragment-description"
+          data-fragment-description
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {fragments[0].description}
+        </p>
+      </section>
+
+      <section class="record-panel" aria-labelledby="record-heading">
+        <div class="panel-heading">
+          <span id="record-heading">Merchant-side order object</span>
+          <span>Illustrative schema</span>
+        </div>
+
+        <div
+          class="record"
+          aria-label="Illustrative merchant order record"
+        >
+          <span
+            class="record-line record-line--base is-active"
+            data-record-line="base"
+          >
+            <i aria-hidden="true">01</i>
+            <code>order &#123;</code>
+          </span>
+
+          <span
+            class="record-line is-active"
+            data-record-line="cart"
+          >
+            <i aria-hidden="true">02</i>
+            <code>line_item: <b>"FIELD-LAMP-01"</b>,</code>
+          </span>
+
+          <span
+            class="record-line is-active"
+            data-record-line="cart"
+          >
+            <i aria-hidden="true">03</i>
+            <code>quantity: <b>1</b>,</code>
+          </span>
+
+          <span
+            class="record-line is-active"
+            data-record-line="cart"
+          >
+            <i aria-hidden="true">04</i>
+            <code>displayed_price: <b>"84.00"</b>,</code>
+          </span>
+
+          <span class="record-line" data-record-line="customer">
+            <i aria-hidden="true">05</i>
+            <code>customer_ref: <b>"guest_7F2"</b>,</code>
+          </span>
+
+          <span class="record-line" data-record-line="customer">
+            <i aria-hidden="true">06</i>
+            <code>contact_state: <b>"provided"</b>,</code>
+          </span>
+
+          <span class="record-line" data-record-line="destination">
+            <i aria-hidden="true">07</i>
+            <code>delivery_zone: <b>"ZONE-04"</b>,</code>
+          </span>
+
+          <span class="record-line" data-record-line="destination">
+            <i aria-hidden="true">08</i>
+            <code>shipping_method: <b>"standard"</b>,</code>
+          </span>
+
+          <span class="record-line" data-record-line="context">
+            <i aria-hidden="true">09</i>
+            <code>locale: <b>"en"</b>,</code>
+          </span>
+
+          <span class="record-line" data-record-line="context">
+            <i aria-hidden="true">10</i>
+            <code>session_ref: <b>"sess_demo"</b>,</code>
+          </span>
+
+          <span
+            class="record-line record-line--base is-active"
+            data-record-line="base"
+          >
+            <i aria-hidden="true">11</i>
+            <code>status: "pending_validation"</code>
+          </span>
+
+          <span
+            class="record-line record-line--base is-active"
+            data-record-line="base"
+          >
+            <i aria-hidden="true">12</i>
+            <code>&#125;</code>
+          </span>
+        </div>
+
+        <p class="record-note">
+          Fictional values. The record demonstrates relationships, not a
+          universal database schema.
+        </p>
+      </section>
+    </div>
+
+    <aside class="implementation-note">
+      <div>
+        <p>Evidence status</p>
+        <h3>Common pattern, implementation-specific fields.</h3>
+      </div>
+
+      <div>
+        <p>
+          Real commerce platforms connect line items, customer information,
+          addresses, payments, and fulfillment—but their names, timing, and
+          boundaries differ.
+        </p>
+
+        <div class="implementation-note__sources">
+          <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/Order">
+            Shopify Order object ↗
+          </a>
+          <a href="https://docs.stripe.com/api/checkout/sessions/object">
+            Stripe Checkout Session ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="next-system">
+      <div>
+        <p>Next layer / Chapter 03</p>
+        <h3>Money asks permission.</h3>
+      </div>
+
+      <p>
+        The order can now be described, but description is not authorization.
+        The next chapter follows the payment request through the institutions
+        that decide whether it may proceed.
+      </p>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const assemblies =
+    document.querySelectorAll<HTMLElement>("[data-order-assembly]");
+
+  assemblies.forEach((assembly) => {
+    const buttons = Array.from(
+      assembly.querySelectorAll<HTMLButtonElement>(
+        "[data-fragment-button]",
+      ),
+    );
+
+    const lines = Array.from(
+      assembly.querySelectorAll<HTMLElement>("[data-record-line]"),
+    );
+
+    const description = assembly.querySelector<HTMLElement>(
+      "[data-fragment-description]",
+    );
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const fragment = button.dataset.fragmentButton;
+
+        if (!fragment) return;
+
+        assembly.dataset.activeFragment = fragment;
+
+        buttons.forEach((candidate) => {
+          candidate.setAttribute(
+            "aria-pressed",
+            candidate === button ? "true" : "false",
+          );
+        });
+
+        lines.forEach((line) => {
+          const belongsTo = line.dataset.recordLine;
+
+          line.classList.toggle(
+            "is-active",
+            belongsTo === "base" || belongsTo === fragment,
+          );
+        });
+
+        if (description) {
+          description.textContent =
+            button.dataset.description ?? "";
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .order-assembly {
+    --assembly-paper: #f1eee7;
+    --assembly-ink: #0b0d10;
+    --assembly-graphite: #15181c;
+    --assembly-signal: #ff5a36;
+    --assembly-digital: #5687ff;
+    --assembly-physical: #d96a45;
+    --assembly-data: #a584f3;
+
+    color: var(--assembly-paper);
+    background:
+      radial-gradient(
+        circle at 15% 25%,
+        rgb(165 132 243 / 10%),
+        transparent 30rem
+      ),
+      var(--assembly-ink);
+    border-top: 1px solid rgb(241 238 231 / 14%);
+    scroll-margin-top: 2rem;
+  }
+
+  .order-assembly__inner {
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+    padding-block: clamp(5rem, 10vw, 10rem);
+  }
+
+  .chapter-intro {
+    display: grid;
+    grid-template-columns: 0.45fr 1.2fr 0.65fr;
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: start;
+  }
+
+  .chapter-intro__meta {
+    display: grid;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    color: var(--assembly-data);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .chapter-intro h2 {
+    max-width: 13ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.1rem, 7vw, 7.2rem);
+    font-weight: 400;
+    line-height: 0.88;
+  }
+
+  .chapter-intro__lead {
+    margin: 2rem 0 0;
+    color: rgb(241 238 231 / 62%);
+    line-height: 1.7;
+  }
+
+  .assembly-console {
+    margin-top: clamp(4rem, 8vw, 8rem);
+    display: grid;
+    grid-template-columns: minmax(18rem, 0.7fr) minmax(0, 1.3fr);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .fragment-panel,
+  .record-panel {
+    min-width: 0;
+    padding: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .fragment-panel {
+    border-right: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .record-panel {
+    background: var(--assembly-graphite);
+  }
+
+  .panel-heading {
+    padding-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: rgb(241 238 231 / 48%);
+    border-bottom: 1px solid rgb(241 238 231 / 14%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fragment-panel h3 {
+    margin: 2rem 0 1.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3vw, 2.8rem);
+    font-weight: 400;
+  }
+
+  .fragment-buttons {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .fragment-button {
+    --fragment-color: var(--assembly-signal);
+
+    width: 100%;
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 1rem;
+    align-items: start;
+    color: var(--assembly-paper);
+    background: transparent;
+    border: 1px solid rgb(241 238 231 / 13%);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .fragment-button[data-fragment-button="customer"] {
+    --fragment-color: var(--assembly-data);
+  }
+
+  .fragment-button[data-fragment-button="destination"] {
+    --fragment-color: var(--assembly-physical);
+  }
+
+  .fragment-button[data-fragment-button="context"] {
+    --fragment-color: var(--assembly-digital);
+  }
+
+  .fragment-button[aria-pressed="true"] {
+    background: rgb(241 238 231 / 6%);
+    border-color: var(--fragment-color);
+  }
+
+  .fragment-button:focus-visible {
+    outline: 2px solid var(--fragment-color);
+    outline-offset: 3px;
+  }
+
+  .fragment-button__number {
+    width: 2rem;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    color: var(--assembly-ink);
+    background: var(--fragment-color);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+  }
+
+  .fragment-button__copy {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .fragment-button__copy strong {
+    font-size: 0.88rem;
+  }
+
+  .fragment-button__copy small {
+    color: rgb(241 238 231 / 48%);
+    font-size: 0.68rem;
+    line-height: 1.5;
+  }
+
+  .fragment-description {
+    min-height: 7em;
+    margin: 1.5rem 0 0;
+    padding-top: 1.25rem;
+    color: rgb(241 238 231 / 58%);
+    border-top: 1px solid rgb(241 238 231 / 14%);
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+
+  .record {
+    margin-top: 2rem;
+    padding-block: 1rem;
+    overflow-x: auto;
+    background:
+      linear-gradient(rgb(241 238 231 / 3%) 1px, transparent 1px);
+    background-size: 100% 2.25rem;
+  }
+
+  .record-line {
+    min-width: 31rem;
+    min-height: 2.25rem;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    align-items: center;
+    color: rgb(241 238 231 / 20%);
+    opacity: 0.45;
+    transition:
+      color 200ms ease,
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+
+  .record-line i {
+    color: rgb(241 238 231 / 25%);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-style: normal;
+    text-align: right;
+  }
+
+  .record-line code {
+    padding-left: 1.2rem;
+    font-family: var(--font-mono);
+    font-size: clamp(0.7rem, 1.2vw, 0.86rem);
+  }
+
+  .record-line b {
+    color: inherit;
+    font-weight: 600;
+  }
+
+  .record-line.is-active:not(.record-line--base) {
+    color: var(--active-fragment);
+    opacity: 1;
+    transform: translateX(0.35rem);
+  }
+
+  .record-line--base {
+    color: rgb(241 238 231 / 65%);
+    opacity: 1;
+  }
+
+  [data-active-fragment="cart"] {
+    --active-fragment: var(--assembly-signal);
+  }
+
+  [data-active-fragment="customer"] {
+    --active-fragment: var(--assembly-data);
+  }
+
+  [data-active-fragment="destination"] {
+    --active-fragment: var(--assembly-physical);
+  }
+
+  [data-active-fragment="context"] {
+    --active-fragment: var(--assembly-digital);
+  }
+
+  .record-note {
+    margin: 1.5rem 0 0;
+    color: rgb(241 238 231 / 42%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .implementation-note {
+    margin-top: clamp(4rem, 8vw, 7rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .implementation-note p {
+    margin: 0;
+    color: rgb(241 238 231 / 58%);
+    line-height: 1.7;
+  }
+
+  .implementation-note div:first-child p {
+    color: var(--assembly-data);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .implementation-note h3 {
+    max-width: 14ch;
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .implementation-note__sources {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .implementation-note__sources a {
+    padding: 0.65rem 0.8rem;
+    color: var(--assembly-paper);
+    border: 1px solid rgb(241 238 231 / 24%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .implementation-note__sources a:hover {
+    border-color: var(--assembly-data);
+  }
+
+  .implementation-note__sources a:focus-visible {
+    outline: 2px solid var(--assembly-data);
+    outline-offset: 3px;
+  }
+
+  .next-system {
+    margin-top: clamp(5rem, 10vw, 9rem);
+    padding-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    border-top: 1px solid rgb(241 238 231 / 18%);
+  }
+
+  .next-system p {
+    margin: 0;
+    color: rgb(241 238 231 / 58%);
+    line-height: 1.7;
+  }
+
+  .next-system div > p {
+    margin-bottom: 0.8rem;
+    color: var(--assembly-data);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .next-system h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 5vw, 4.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  @media (max-width: 900px) {
+    .chapter-intro,
+    .assembly-console {
+      grid-template-columns: 1fr;
+    }
+
+    .chapter-intro__lead {
+      max-width: 36rem;
+      margin-top: 0;
+    }
+
+    .fragment-panel {
+      border-right: 0;
+      border-bottom: 1px solid rgb(241 238 231 / 16%);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .order-assembly__inner {
+      width: min(100% - 1.25rem, 82rem);
+    }
+
+    .fragment-buttons,
+    .implementation-note,
+    .next-system {
+      grid-template-columns: 1fr;
+    }
+
+    .panel-heading {
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .record-line {
+      transition: none;
+    }
+  }
+</style>
