@@ -30,6 +30,12 @@ const chapters = [
     label: "Fan-out",
     thread: "physical",
   },
+    {
+    id: "labor-translation",
+    number: "05",
+    label: "Labor",
+    thread: "physical",
+  },
 ];
 ---
 
@@ -63,7 +69,7 @@ const chapters = [
     </ol>
 
     <p class="chapter-nav__status">
-      <strong>04</strong>
+      <strong>05</strong>
       <span>/ 07 mapped</span>
     </p>
   </div>
@@ -74,33 +80,100 @@ const chapters = [
     document.querySelectorAll<HTMLElement>("[data-chapter-navigator]");
 
   navigators.forEach((navigator) => {
+    const chapterList =
+      navigator.querySelector<HTMLOListElement>("ol");
+
     const links = Array.from(
-      navigator.querySelectorAll<HTMLAnchorElement>("[data-chapter-link]"),
+      navigator.querySelectorAll<HTMLAnchorElement>(
+        "[data-chapter-link]",
+      ),
     );
 
+    let activeChapter = "investigation-opening";
+
+    const moveActiveLinkIntoView = (
+      activeLink: HTMLAnchorElement,
+    ) => {
+      if (
+        !chapterList ||
+        chapterList.scrollWidth <= chapterList.clientWidth
+      ) {
+        return;
+      }
+
+      const listBounds = chapterList.getBoundingClientRect();
+      const linkBounds = activeLink.getBoundingClientRect();
+      const edgePadding = 16;
+
+      const alreadyVisible =
+        linkBounds.left >= listBounds.left + edgePadding &&
+        linkBounds.right <= listBounds.right - edgePadding;
+
+      if (alreadyVisible) return;
+
+      const centeredPosition =
+        chapterList.scrollLeft +
+        (linkBounds.left - listBounds.left) -
+        (listBounds.width - linkBounds.width) / 2;
+
+      const maximumPosition =
+        chapterList.scrollWidth - chapterList.clientWidth;
+
+      const targetPosition = Math.min(
+        maximumPosition,
+        Math.max(0, centeredPosition),
+      );
+
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      chapterList.scrollTo({
+        left: targetPosition,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    };
+
     const setActiveChapter = (id: string) => {
+      if (activeChapter === id) return;
+
+      activeChapter = id;
+
+      let activeLink: HTMLAnchorElement | undefined;
+
       links.forEach((link) => {
         const isActive = link.dataset.chapterLink === id;
 
         if (isActive) {
           link.setAttribute("aria-current", "location");
+          activeLink = link;
         } else {
           link.removeAttribute("aria-current");
         }
       });
+
+      if (activeLink) {
+        const linkToReveal = activeLink;
+
+        window.requestAnimationFrame(() => {
+          moveActiveLinkIntoView(linkToReveal);
+        });
+      }
     };
 
     const initialHash = window.location.hash.slice(1);
 
-    if (initialHash && links.some(
-      (link) => link.dataset.chapterLink === initialHash
-    )) {
+    if (
+      initialHash &&
+      links.some((link) => link.dataset.chapterLink === initialHash)
+    ) {
       setActiveChapter(initialHash);
     }
 
     links.forEach((link) => {
       link.addEventListener("click", () => {
         const id = link.dataset.chapterLink;
+
         if (id) setActiveChapter(id);
       });
     });
@@ -133,11 +206,27 @@ const chapters = [
 
       links.forEach((link) => {
         const id = link.dataset.chapterLink;
-        const section = id ? document.getElementById(id) : null;
+        const section = id
+          ? document.getElementById(id)
+          : null;
 
         if (section) observer.observe(section);
       });
     }
+
+    window.addEventListener(
+      "resize",
+      () => {
+        const activeLink = links.find(
+          (link) => link.getAttribute("aria-current") === "location",
+        );
+
+        if (activeLink) {
+          moveActiveLinkIntoView(activeLink);
+        }
+      },
+      { passive: true },
+    );
   });
 </script>
 
@@ -184,7 +273,7 @@ const chapters = [
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     list-style: none;
   }
 
@@ -266,7 +355,8 @@ const chapters = [
   :global(#signal-leaves),
   :global(#merchant-reconstruction),
   :global(#payment-authorization),
-  :global(#order-splits) {
+  :global(#order-splits),
+  :global(#labor-translation) {
     scroll-margin-top: 5.5rem;
   }
 
@@ -315,7 +405,8 @@ const chapters = [
     :global(#signal-leaves),
     :global(#merchant-reconstruction),
     :global(#payment-authorization),
-    :global(#order-splits) {
+    :global(#order-splits),
+    :global(#labor-translation) {
       scroll-margin-top: 7rem;
     }
   }
