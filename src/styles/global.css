@@ -93,3 +93,34 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Accessible contrast across investigation surfaces */
+#investigation-title > em {
+  color: #e84b29;
+}
+
+#main-content .surface-stage .window-bar__step,
+#main-content .surface-stage .product__copy > p {
+  color: #65645f;
+}
+
+nav[data-chapter-navigator].chapter-nav
+  .chapter-nav__identity > span,
+nav[data-chapter-navigator].chapter-nav
+  .chapter-nav__status > span {
+  color: #92908a;
+}
+
+#merchant-reconstruction .record-panel .panel-heading > span,
+#merchant-reconstruction .record-note,
+#payment-authorization .relay-node__copy > p,
+#payment-authorization .decision__status p,
+#payment-authorization .decision__control > p,
+#payment-authorization .relay-status,
+#order-splits .order-source > p,
+#order-splits .branch-button__copy > small,
+#parcel-network
+  .event-index
+  button:not([aria-pressed="true"]) > strong {
+  color: #92908a;
+}
