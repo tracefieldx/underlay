@@ -1,0 +1,1105 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SiteHeader from "../../../components/foundation/SiteHeader.astro";
+
+const pageTitle = "What Happens After You Click Buy Now? — Underlay";
+const description =
+  "An interactive investigation into the systems activated by an ordinary online purchase.";
+
+const signalSteps = [
+  {
+    number: "01",
+    label: "Input",
+    title: "Intent becomes an event",
+    text: "The browser receives a pointer or keyboard event generated on the visitor’s device.",
+  },
+  {
+    number: "02",
+    label: "Interface",
+    title: "Local state changes",
+    text: "Checkout code reads the current order state and changes what the interface displays.",
+  },
+  {
+    number: "03",
+    label: "Boundary",
+    title: "A request is assembled",
+    text: "The application prepares the information the merchant needs to evaluate the order.",
+  },
+  {
+    number: "04",
+    label: "Network",
+    title: "The signal leaves",
+    text: "An encrypted request travels beyond the device toward the merchant’s infrastructure.",
+  },
+  {
+    number: "05",
+    label: "Merchant edge",
+    title: "The request is tested",
+    text: "Server-side systems validate the request before any visible confirmation can be trusted.",
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={description} theme="surface">
+  <SiteHeader />
+
+  <main id="main-content" class="investigation">
+    <section class="intro" aria-labelledby="investigation-title">
+      <div class="intro__meta">
+        <a href="/#investigations">← Atlas index</a>
+        <span>Investigation 001</span>
+      </div>
+
+      <div class="intro__content">
+        <p class="eyebrow">An ordinary action</p>
+        <h1 id="investigation-title">
+          What happens after you click <em>Buy Now?</em>
+        </h1>
+        <p class="intro__lead">
+          A checkout button appears to finish a purchase. In practice, it
+          begins a distributed negotiation between software, institutions,
+          people, and machines.
+        </p>
+
+        <div class="intro__note">
+          <span>Opening model</span>
+          <p>
+            This demonstration performs no purchase and collects no
+            information. Scroll freely, or cross the threshold using the
+            simulated order button.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="threshold"
+      data-threshold
+      aria-labelledby="threshold-title"
+    >
+      <div class="surface-stage">
+        <div class="stage-label">
+          <span>Surface</span>
+          <span>Fictional checkout / Final step</span>
+        </div>
+
+        <div class="checkout-window">
+          <div class="window-bar" aria-hidden="true">
+            <div class="window-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <span>secure-checkout.example</span>
+            <span class="window-bar__step">Step 03 / 03</span>
+          </div>
+
+          <div class="checkout-grid">
+            <section class="product-panel" aria-labelledby="threshold-title">
+              <p class="eyebrow">Review your order</p>
+              <h2 id="threshold-title">One last action.</h2>
+              <p class="product-panel__lead">
+                On the visible surface, the purchase has been reduced to a
+                product, a price, and one decisive button.
+              </p>
+
+              <article class="product">
+                <div class="product__image" aria-hidden="true">
+                  <span class="product__stem"></span>
+                  <span class="product__shade"></span>
+                  <span class="product__light"></span>
+                </div>
+
+                <div class="product__copy">
+                  <span>Object 01</span>
+                  <h3>Field Lamp</h3>
+                  <p>Graphite / Quantity 1</p>
+                </div>
+
+                <strong>$84.00</strong>
+              </article>
+
+              <div class="delivery">
+                <span>Delivery</span>
+                <strong>Standard · 3–5 working days</strong>
+              </div>
+            </section>
+
+            <aside class="confirmation" aria-label="Order summary">
+              <p class="confirmation__label">Order summary</p>
+
+              <dl class="totals">
+                <div>
+                  <dt>Subtotal</dt>
+                  <dd>$84.00</dd>
+                </div>
+                <div>
+                  <dt>Delivery</dt>
+                  <dd>$0.00</dd>
+                </div>
+                <div>
+                  <dt>Estimated tax</dt>
+                  <dd>$6.72</dd>
+                </div>
+                <div class="totals__final">
+                  <dt>Total</dt>
+                  <dd>$90.72</dd>
+                </div>
+              </dl>
+
+              <div class="payment">
+                <span>Payment method</span>
+                <strong>Card ending 2048</strong>
+              </div>
+
+              <a
+                class="order-button"
+                href="#signal-leaves"
+                data-order-button
+                aria-describedby="simulation-note"
+              >
+                <span data-order-label>Place order</span>
+                <span aria-hidden="true">→</span>
+              </a>
+
+              <p id="simulation-note" class="simulation-note">
+                Interactive simulation. Nothing is purchased, transmitted,
+                or stored.
+              </p>
+
+              <p
+                class="order-status"
+                data-order-status
+                aria-live="polite"
+              ></p>
+            </aside>
+          </div>
+        </div>
+
+        <div class="threshold-marker" aria-hidden="true">
+          <span>Visible action</span>
+          <i></i>
+          <span>Hidden system</span>
+        </div>
+      </div>
+
+      <section
+        id="signal-leaves"
+        class="underlay"
+        tabindex="-1"
+        aria-labelledby="signal-title"
+      >
+        <div class="underlay__inner">
+          <header class="chapter-heading">
+            <div class="chapter-heading__meta">
+              <span>Chapter 01</span>
+              <span>The signal leaves</span>
+            </div>
+
+            <div>
+              <p class="eyebrow">Below the interface</p>
+              <h2 id="signal-title">
+                The button does not move an object. It creates a message.
+              </h2>
+            </div>
+
+            <p class="chapter-heading__lead">
+              Before payment, packing, or delivery can begin, an intention
+              must be translated into data and accepted by systems beyond
+              the screen.
+            </p>
+          </header>
+
+          <ul class="thread-key" aria-label="System threads">
+            <li class="thread-key__digital">Digital</li>
+            <li class="thread-key__financial">Financial</li>
+            <li class="thread-key__physical">Physical</li>
+            <li class="thread-key__data">Data</li>
+          </ul>
+
+          <div class="sequence">
+            <div class="sequence__heading">
+              <p>Sequence model</p>
+              <span>
+                Logical order only — not a measurement of a real checkout
+              </span>
+            </div>
+
+            <ol class="signal-route">
+              {
+                signalSteps.map((step) => (
+                  <li class="signal-step">
+                    <span class="signal-step__node" aria-hidden="true">
+                      {step.number}
+                    </span>
+                    <p>{step.label}</p>
+                    <h3>{step.title}</h3>
+                    <span>{step.text}</span>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
+          <div class="evidence-grid">
+            <article>
+              <p class="evidence-grid__label">Fact boundary</p>
+              <h3>What this model holds constant</h3>
+              <ul>
+                <li>The interaction begins on the visitor’s device.</li>
+                <li>The checkout application reads an existing order state.</li>
+                <li>A server must validate what the interface submits.</li>
+                <li>A visual success state alone is not authoritative.</li>
+              </ul>
+            </article>
+
+            <article>
+              <p class="evidence-grid__label">Simplification</p>
+              <h3>What a real checkout may add</h3>
+              <ul>
+                <li>Several network requests instead of one.</li>
+                <li>Telemetry, fraud, tax, and payment services in parallel.</li>
+                <li>Different timing based on device and network conditions.</li>
+                <li>Merchant-specific infrastructure and validation rules.</li>
+              </ul>
+            </article>
+          </div>
+
+          <footer class="next-layer">
+            <div>
+              <p>Next layer / Chapter 02</p>
+              <h3>The merchant reconstructs the order.</h3>
+            </div>
+            <p>
+              The next chapter will follow the message as product identifiers,
+              customer context, inventory, and risk signals are assembled into
+              something the merchant can act on.
+            </p>
+          </footer>
+        </div>
+      </section>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const threshold =
+    document.querySelector<HTMLElement>("[data-threshold]");
+  const trigger =
+    document.querySelector<HTMLAnchorElement>("[data-order-button]");
+  const label =
+    document.querySelector<HTMLElement>("[data-order-label]");
+  const status =
+    document.querySelector<HTMLElement>("[data-order-status]");
+  const chapter =
+    document.querySelector<HTMLElement>("#signal-leaves");
+
+  if (threshold && trigger && chapter) {
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+
+      const alreadyActivated =
+        threshold.classList.contains("is-activated");
+
+      threshold.classList.add("is-activated");
+
+      if (label) {
+        label.textContent = "Signal sent";
+      }
+
+      if (status) {
+        status.textContent =
+          "The simulated order signal has left the visible interface.";
+      }
+
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      window.setTimeout(
+        () => {
+          chapter.focus({ preventScroll: true });
+          chapter.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+            block: "start",
+          });
+
+          window.history.replaceState(null, "", "#signal-leaves");
+        },
+        alreadyActivated || reducedMotion ? 0 : 650,
+      );
+    });
+  }
+</script>
+
+<style>
+  .investigation {
+    --page-paper: var(--color-paper, #f1eee7);
+    --page-ink: var(--color-ink, #0b0d10);
+    --page-graphite: var(--color-graphite, #15181c);
+    --page-mineral: var(--color-mineral, #9b9d99);
+    --page-signal: var(--color-signal, #ff5a36);
+    --thread-digital: var(--color-digital, #5687ff);
+    --thread-financial: var(--color-financial, #d9ac4a);
+    --thread-physical: var(--color-physical, #d96a45);
+    --thread-data: var(--color-data, #a584f3);
+
+    color: var(--page-ink);
+    background: var(--page-paper);
+  }
+
+  .intro,
+  .surface-stage,
+  .underlay__inner {
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+  }
+
+  .intro {
+    min-height: 70svh;
+    padding-block: clamp(3.5rem, 8vw, 8rem);
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.55fr) minmax(0, 1.45fr);
+    gap: clamp(2rem, 7vw, 8rem);
+    align-items: start;
+  }
+
+  .intro__meta {
+    display: grid;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .intro__meta a {
+    width: fit-content;
+  }
+
+  .intro__content {
+    max-width: 58rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .intro h1 {
+    max-width: 12ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 8vw, 8.4rem);
+    font-weight: 400;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+  }
+
+  .intro h1 em {
+    color: var(--page-signal);
+    font-weight: inherit;
+  }
+
+  .intro__lead {
+    max-width: 42rem;
+    margin: clamp(2rem, 5vw, 4rem) 0 0;
+    font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+    line-height: 1.6;
+  }
+
+  .intro__note {
+    max-width: 38rem;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(11 13 16 / 18%);
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1.5rem;
+  }
+
+  .intro__note span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .intro__note p {
+    margin: 0;
+    color: rgb(11 13 16 / 68%);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .threshold {
+    overflow: clip;
+  }
+
+  .surface-stage {
+    position: relative;
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+
+  .stage-label,
+  .threshold-marker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .stage-label {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgb(11 13 16 / 22%);
+  }
+
+  .checkout-window {
+    position: relative;
+    margin-top: 1.5rem;
+    overflow: hidden;
+    background: #faf8f3;
+    border: 1px solid rgb(11 13 16 / 16%);
+    box-shadow: 0 2.5rem 6rem rgb(11 13 16 / 10%);
+    transition:
+      transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 600ms ease;
+  }
+
+  .window-bar {
+    min-height: 3rem;
+    padding-inline: 1rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    color: rgb(11 13 16 / 55%);
+    background: #efebe3;
+    border-bottom: 1px solid rgb(11 13 16 / 12%);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+  }
+
+  .window-dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .window-dots span {
+    width: 0.5rem;
+    aspect-ratio: 1;
+    border: 1px solid rgb(11 13 16 / 35%);
+    border-radius: 50%;
+  }
+
+  .window-bar__step {
+    justify-self: end;
+  }
+
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 0.65fr);
+  }
+
+  .product-panel {
+    padding: clamp(2rem, 5vw, 5rem);
+  }
+
+  .product-panel h2 {
+    max-width: 8ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6vw, 6rem);
+    font-weight: 400;
+    line-height: 0.9;
+  }
+
+  .product-panel__lead {
+    max-width: 33rem;
+    margin: 1.5rem 0 3rem;
+    color: rgb(11 13 16 / 65%);
+    line-height: 1.65;
+  }
+
+  .product {
+    padding-block: 1.25rem;
+    border-block: 1px solid rgb(11 13 16 / 14%);
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .product__image {
+    position: relative;
+    min-height: 6.5rem;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 32%, #fff8cb, transparent 24%),
+      linear-gradient(145deg, #d8d2c8, #bdb6aa);
+  }
+
+  .product__stem {
+    position: absolute;
+    left: calc(50% - 0.12rem);
+    bottom: 0.8rem;
+    width: 0.24rem;
+    height: 3.8rem;
+    background: #25282c;
+  }
+
+  .product__shade {
+    position: absolute;
+    top: 1rem;
+    left: calc(50% - 1.35rem);
+    width: 2.7rem;
+    height: 1.8rem;
+    background: #25282c;
+    clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+  }
+
+  .product__light {
+    position: absolute;
+    top: 2.65rem;
+    left: calc(50% - 0.8rem);
+    width: 1.6rem;
+    height: 1.2rem;
+    background: rgb(255 244 176 / 60%);
+    filter: blur(0.4rem);
+  }
+
+  .product__copy span,
+  .delivery span,
+  .payment span {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .product__copy h3 {
+    margin: 0.25rem 0;
+    font-size: 1rem;
+  }
+
+  .product__copy p {
+    margin: 0;
+    color: rgb(11 13 16 / 55%);
+    font-size: 0.8rem;
+  }
+
+  .product > strong {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .delivery {
+    margin-top: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.8rem;
+  }
+
+  .confirmation {
+    padding: clamp(2rem, 4vw, 3rem);
+    color: #f1eee7;
+    background: var(--page-ink);
+  }
+
+  .confirmation__label {
+    margin: 0 0 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .totals {
+    margin: 0;
+  }
+
+  .totals div {
+    padding-block: 0.7rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    color: rgb(241 238 231 / 66%);
+    font-size: 0.83rem;
+  }
+
+  .totals dd {
+    margin: 0;
+    font-family: var(--font-mono);
+  }
+
+  .totals__final {
+    margin-top: 0.7rem;
+    padding-top: 1.25rem !important;
+    color: #f1eee7 !important;
+    border-top: 1px solid rgb(241 238 231 / 18%);
+    font-size: 1rem !important;
+  }
+
+  .payment {
+    margin-block: 1.5rem;
+    padding: 1rem;
+    display: grid;
+    gap: 0.35rem;
+    background: rgb(241 238 231 / 7%);
+  }
+
+  .payment strong {
+    font-size: 0.82rem;
+  }
+
+  .order-button {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--page-ink);
+    background: var(--page-signal);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .order-button::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid var(--page-signal);
+    opacity: 0;
+  }
+
+  .order-button:focus-visible {
+    outline: 3px solid #f1eee7;
+    outline-offset: 4px;
+  }
+
+  .simulation-note,
+  .order-status {
+    font-size: 0.7rem;
+    line-height: 1.5;
+  }
+
+  .simulation-note {
+    margin: 1rem 0 0;
+    color: rgb(241 238 231 / 55%);
+  }
+
+  .order-status {
+    min-height: 2.1em;
+    margin: 0.7rem 0 0;
+    color: var(--page-signal);
+  }
+
+  .threshold-marker {
+    margin-top: 1.5rem;
+  }
+
+  .threshold-marker i {
+    height: 1px;
+    flex: 1;
+    margin-inline: 1rem;
+    background: linear-gradient(
+      90deg,
+      rgb(11 13 16 / 25%),
+      var(--page-signal),
+      var(--page-ink)
+    );
+  }
+
+  .underlay {
+    color: #f1eee7;
+    background:
+      radial-gradient(circle at 77% 15%, rgb(86 135 255 / 12%), transparent 30rem),
+      var(--page-graphite);
+    scroll-margin-top: 0;
+  }
+
+  .underlay:focus-visible {
+    outline: 2px solid var(--page-signal);
+    outline-offset: -6px;
+  }
+
+  .underlay__inner {
+    padding-block: clamp(5rem, 10vw, 10rem);
+  }
+
+  .chapter-heading {
+    display: grid;
+    grid-template-columns: 0.45fr 1.2fr 0.65fr;
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: start;
+  }
+
+  .chapter-heading__meta {
+    display: grid;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .chapter-heading h2 {
+    max-width: 12ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 7vw, 7.5rem);
+    font-weight: 400;
+    line-height: 0.88;
+  }
+
+  .chapter-heading__lead {
+    margin: 2rem 0 0;
+    color: rgb(241 238 231 / 65%);
+    line-height: 1.7;
+  }
+
+  .thread-key {
+    margin: clamp(4rem, 8vw, 7rem) 0 2rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    list-style: none;
+  }
+
+  .thread-key li {
+    padding: 0.45rem 0.7rem;
+    border: 1px solid currentColor;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .thread-key__digital {
+    color: var(--thread-digital);
+  }
+
+  .thread-key__financial {
+    color: var(--thread-financial);
+  }
+
+  .thread-key__physical {
+    color: var(--thread-physical);
+  }
+
+  .thread-key__data {
+    color: var(--thread-data);
+  }
+
+  .sequence {
+    padding-block: 1.5rem 3rem;
+    border-block: 1px solid rgb(241 238 231 / 15%);
+  }
+
+  .sequence__heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    color: rgb(241 238 231 / 50%);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sequence__heading p {
+    margin: 0;
+    color: #f1eee7;
+  }
+
+  .signal-route {
+    position: relative;
+    margin: 3rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.25rem;
+    list-style: none;
+  }
+
+  .signal-route::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--page-signal),
+      var(--thread-digital)
+    );
+  }
+
+  .signal-step {
+    position: relative;
+    min-width: 0;
+  }
+
+  .signal-step__node {
+    position: relative;
+    z-index: 1;
+    width: 2rem;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    color: var(--page-ink);
+    background: var(--page-signal);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+  }
+
+  .signal-step p {
+    margin: 1.5rem 0 0.5rem;
+    color: var(--page-signal);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .signal-step h3 {
+    margin: 0 0 0.7rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .signal-step > span:last-child {
+    display: block;
+    color: rgb(241 238 231 / 55%);
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+
+  .evidence-grid {
+    margin-top: clamp(4rem, 8vw, 7rem);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: rgb(241 238 231 / 16%);
+    border: 1px solid rgb(241 238 231 / 16%);
+  }
+
+  .evidence-grid article {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--page-graphite);
+  }
+
+  .evidence-grid__label {
+    color: var(--page-signal);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .evidence-grid h3 {
+    margin: 1rem 0 1.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 400;
+  }
+
+  .evidence-grid ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: rgb(241 238 231 / 62%);
+  }
+
+  .evidence-grid li {
+    margin-top: 0.65rem;
+    line-height: 1.55;
+  }
+
+  .next-layer {
+    margin-top: clamp(5rem, 10vw, 9rem);
+    padding-top: 2rem;
+    border-top: 1px solid rgb(241 238 231 / 18%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 7rem);
+  }
+
+  .next-layer p {
+    margin: 0;
+    color: rgb(241 238 231 / 58%);
+    line-height: 1.7;
+  }
+
+  .next-layer div > p {
+    margin-bottom: 0.8rem;
+    color: var(--page-signal);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .next-layer h3 {
+    max-width: 14ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 4rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .threshold.is-activated .checkout-window {
+    transform: translateY(-0.55rem);
+    box-shadow: 0 3rem 8rem rgb(11 13 16 / 18%);
+  }
+
+  .threshold.is-activated .order-button::after {
+    animation: transmit 650ms ease-out;
+  }
+
+  @keyframes transmit {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.18, 1.7);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .intro {
+      min-height: auto;
+      grid-template-columns: 1fr;
+    }
+
+    .intro__meta {
+      grid-template-columns: 1fr auto;
+    }
+
+    .checkout-grid,
+    .chapter-heading {
+      grid-template-columns: 1fr;
+    }
+
+    .chapter-heading__lead {
+      max-width: 36rem;
+      margin-top: 0;
+    }
+
+    .signal-route {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .signal-route::before {
+      top: 1rem;
+      bottom: 1rem;
+      left: 1rem;
+      right: auto;
+      width: 1px;
+      height: auto;
+    }
+
+    .signal-step {
+      padding-left: 3.5rem;
+    }
+
+    .signal-step__node {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .signal-step p {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .intro,
+    .surface-stage,
+    .underlay__inner {
+      width: min(100% - 1.25rem, 82rem);
+    }
+
+    .intro h1 {
+      font-size: clamp(3.2rem, 18vw, 5rem);
+    }
+
+    .intro__note,
+    .evidence-grid,
+    .next-layer {
+      grid-template-columns: 1fr;
+    }
+
+    .stage-label {
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .stage-label span:last-child,
+    .window-bar__step {
+      text-align: right;
+    }
+
+    .window-bar {
+      grid-template-columns: auto 1fr;
+    }
+
+    .window-bar > span:not(.window-bar__step) {
+      display: none;
+    }
+
+    .product-panel,
+    .confirmation {
+      padding: 1.5rem;
+    }
+
+    .product {
+      grid-template-columns: 4.5rem 1fr;
+    }
+
+    .product > strong {
+      grid-column: 2;
+    }
+
+    .delivery,
+    .sequence__heading {
+      flex-direction: column;
+    }
+
+    .threshold-marker {
+      gap: 0.4rem;
+      font-size: 0.56rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkout-window {
+      transition: none;
+    }
+
+    .threshold.is-activated .order-button::after {
+      animation: none;
+    }
+  }
+</style>

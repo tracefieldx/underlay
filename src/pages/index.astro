@@ -115,6 +115,18 @@ const principles = [
 
       <SystemPreview />
 
+      <a
+        class="investigation-entry"
+        href="/investigations/buy-now/"
+      >
+        <span class="investigation-entry__copy">
+          <span>Investigation 001 / Interactive opening</span>
+          <strong>Enter the investigation</strong>
+        </span>
+
+        <span class="investigation-entry__arrow" aria-hidden="true">↗</span>
+      </a>
+
       <footer class="investigation-footer">
         <p>Narrative architecture / 07 chapters</p>
 
@@ -200,6 +212,64 @@ const principles = [
 
   .hero-copy {
     align-self: center;
+  }
+
+  .investigation-entry {
+    margin-top: clamp(2rem, 5vw, 4rem);
+    padding-block: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    color: var(--color-ink, #0b0d10);
+    border-block: 1px solid rgb(11 13 16 / 20%);
+    text-decoration: none;
+  }
+
+  .investigation-entry__copy {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .investigation-entry__copy > span {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .investigation-entry__copy strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .investigation-entry__arrow {
+    width: 3rem;
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    color: var(--color-ink, #0b0d10);
+    background: var(--color-signal, #ff5a36);
+    border-radius: 50%;
+    transition: transform 220ms ease;
+  }
+
+  .investigation-entry:hover .investigation-entry__arrow {
+    transform: translate(0.2rem, -0.2rem);
+  }
+
+  .investigation-entry:focus-visible {
+    outline: 3px solid var(--color-signal, #ff5a36);
+    outline-offset: 5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .investigation-entry__arrow {
+      transition: none;
+    }
   }
 
   .eyebrow,
