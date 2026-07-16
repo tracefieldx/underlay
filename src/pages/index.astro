@@ -1,11 +1,34 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/foundation/SiteHeader.astro";
+import SystemPreview from "../components/home/SystemPreview.astro";
 
 const page = {
   title: "UNDERLAY — The Invisible Systems Atlas",
   description:
-    "An interactive editorial atlas that makes invisible systems visible.",
+    "An interactive editorial atlas revealing the infrastructure, institutions, labor, and decisions beneath ordinary actions.",
 };
+
+const principles = [
+  {
+    index: "01",
+    title: "Trace",
+    description:
+      "Follow cause and effect across technical, financial, physical, and human systems.",
+  },
+  {
+    index: "02",
+    title: "Qualify",
+    description:
+      "Separate verified structure, interpretation, and the places where real systems vary.",
+  },
+  {
+    index: "03",
+    title: "Leave open",
+    description:
+      "Make evidence inspectable without forcing the visitor toward a predetermined conclusion.",
+  },
+];
 ---
 
 <BaseLayout
@@ -13,118 +36,508 @@ const page = {
   description={page.description}
   theme="surface"
 >
-  <main id="main-content" class="home-shell">
-    <header class="identity">
-      <span class="wordmark">UNDERLAY</span>
-      <span class="index">SYSTEM 001</span>
-    </header>
+  <SiteHeader />
 
-    <section class="statement" aria-labelledby="page-title">
-      <p class="kicker">The Invisible Systems Atlas</p>
+  <main id="main-content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">The Invisible Systems Atlas</p>
 
-      <h1 id="page-title">
-        The systems beneath ordinary life.
-      </h1>
+        <h1 id="hero-title">
+          Ordinary actions.
+          <span>Hidden machinery.</span>
+        </h1>
 
-      <p class="introduction">
-        Every simple action rests on a hidden network of machines,
-        institutions, labor, and decisions.
-      </p>
+        <p class="hero-description">
+          UNDERLAY traces the infrastructure, algorithms,
+          institutions, labor, and decisions beneath the things
+          we do without thinking.
+        </p>
+
+        <a class="hero-link" href="#investigations">
+          <span>Trace the first system</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+
+      <div class="hero-register" aria-hidden="true">
+        <span>Surface</span>
+        <strong>001</strong>
+        <span>System</span>
+      </div>
     </section>
 
-    <footer class="status">
-      <span class="status-dot" aria-hidden="true"></span>
-      Foundation active
-    </footer>
+    <section
+      id="investigations"
+      class="featured"
+      aria-labelledby="investigation-title"
+    >
+      <header class="section-rail">
+        <p>Investigation 001</p>
+        <p>Commerce / Common card purchase</p>
+      </header>
+
+      <div class="investigation-intro">
+        <div>
+          <p class="eyebrow">First investigation</p>
+
+          <h2 id="investigation-title">
+            What happens after you click “Buy Now”?
+          </h2>
+        </div>
+
+        <div class="investigation-copy">
+          <p>
+            A purchase looks like a button press. Underneath,
+            payment networks request permission, risk models
+            judge, inventory systems reserve, and physical labor
+            begins.
+          </p>
+
+          <dl class="investigation-facts">
+            <div>
+              <dt>Scope</dt>
+              <dd>Express card purchase</dd>
+            </div>
+
+            <div>
+              <dt>Time span</dt>
+              <dd>Milliseconds → days</dd>
+            </div>
+
+            <div>
+              <dt>Structure</dt>
+              <dd>Seven chapters</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <SystemPreview />
+
+      <footer class="investigation-footer">
+        <p>Narrative architecture / 07 chapters</p>
+
+        <ul aria-label="System threads">
+          <li>
+            <span class="swatch digital" aria-hidden="true"></span>
+            Digital
+          </li>
+          <li>
+            <span class="swatch financial" aria-hidden="true"></span>
+            Financial
+          </li>
+          <li>
+            <span class="swatch physical" aria-hidden="true"></span>
+            Physical
+          </li>
+          <li>
+            <span class="swatch data" aria-hidden="true"></span>
+            Data
+          </li>
+        </ul>
+      </footer>
+    </section>
+
+    <section
+      id="method"
+      class="method"
+      aria-labelledby="method-title"
+    >
+      <div class="method-heading">
+        <p class="eyebrow">Method</p>
+
+        <h2 id="method-title">
+          We trace consequences,
+          <span>not just components.</span>
+        </h2>
+      </div>
+
+      <ol class="principles">
+        {
+          principles.map((principle) => (
+            <li>
+              <span class="principle-index" aria-hidden="true">
+                {principle.index}
+              </span>
+
+              <div class="principle-copy">
+                <h3>{principle.title}</h3>
+                <p>{principle.description}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <a href="/" aria-label="Underlay home">UNDERLAY</a>
+    <p>Making invisible systems legible.</p>
+    <p>Independent editorial experiment / 2026</p>
+  </footer>
 </BaseLayout>
 
 <style>
-  .home-shell {
-    display: grid;
+  .hero,
+  .featured,
+  .method,
+  .site-footer {
     width: min(100%, var(--content-max));
-    min-height: 100vh;
-    min-height: 100svh;
     margin-inline: auto;
-    grid-template-rows: auto 1fr auto;
-    padding: var(--page-gutter);
   }
 
-  .identity {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
+  .hero {
+    display: grid;
+    min-height: 82vh;
+    min-height: 82svh;
+    padding: clamp(5rem, 11vw, 10rem) var(--page-gutter);
+    border-bottom: 1px solid var(--color-border);
+    grid-template-columns: minmax(0, 3fr) minmax(10rem, 1fr);
+    gap: clamp(3rem, 8vw, 8rem);
+  }
+
+  .hero-copy {
+    align-self: center;
+  }
+
+  .eyebrow,
+  .section-rail,
+  .investigation-footer,
+  .site-footer {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.18em;
+    font-size: 0.66rem;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
   }
 
-  .wordmark {
-    font-family: var(--font-body);
-    font-weight: 700;
-  }
-
-  .index,
-  .status {
-    color: var(--color-text-muted);
-  }
-
-  .statement {
-    align-self: center;
-    max-width: 74rem;
-    padding-block: var(--space-24);
-  }
-
-  .kicker {
+  .eyebrow {
     margin-bottom: var(--space-6);
     color: var(--color-signal);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
   }
 
   h1 {
-    max-width: 12ch;
+    max-width: 11ch;
     margin-bottom: 0;
     font-family: var(--font-display);
-    font-size: clamp(3.25rem, 9vw, 8rem);
+    font-size: clamp(4rem, 10vw, 9rem);
     font-weight: 400;
     letter-spacing: -0.055em;
-    line-height: 0.9;
+    line-height: 0.83;
   }
 
-  .introduction {
-    max-width: 38rem;
-    margin: var(--space-8) 0 0;
+  h1 span {
+    display: block;
+    margin-left: clamp(0rem, 6vw, 5rem);
+    color: var(--color-text-muted);
+  }
+
+  .hero-description {
+    max-width: 42rem;
+    margin: var(--space-12) 0 0;
     color: var(--color-text-muted);
     font-size: clamp(1rem, 2vw, 1.25rem);
-    line-height: 1.65;
+    line-height: 1.7;
   }
 
-  .status {
-    display: flex;
+  .hero-link {
+    display: inline-flex;
+    margin-top: var(--space-12);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid currentcolor;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-8);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-decoration: none;
     text-transform: uppercase;
   }
 
-  .status-dot {
+  .hero-link span:last-child {
+    color: var(--color-signal);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .hero-link:hover span:last-child {
+    transform: translateY(0.3rem);
+  }
+
+  .hero-register {
+    display: flex;
+    padding-left: clamp(1.5rem, 4vw, 4rem);
+    border-left: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .hero-register strong {
+    color: var(--color-raised);
+    font-family: var(--font-display);
+    font-size: clamp(7rem, 16vw, 15rem);
+    font-weight: 400;
+    letter-spacing: -0.08em;
+    line-height: 0.7;
+    writing-mode: vertical-rl;
+  }
+
+  .featured {
+    padding: clamp(5rem, 10vw, 9rem) var(--page-gutter);
+    border-bottom: 1px solid var(--color-border);
+    scroll-margin-top: var(--space-8);
+  }
+
+  .section-rail {
+    display: flex;
+    margin-bottom: clamp(4rem, 9vw, 8rem);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .section-rail p {
+    margin: 0;
+  }
+
+  .investigation-intro {
+    display: grid;
+    margin-bottom: clamp(4rem, 8vw, 7rem);
+    grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.75fr);
+    gap: clamp(3rem, 8vw, 8rem);
+    align-items: end;
+  }
+
+  h2 {
+    max-width: 12ch;
+    margin-bottom: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.25rem, 7vw, 7rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+  }
+
+  .investigation-copy > p {
+    margin-bottom: var(--space-12);
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .investigation-facts {
+    margin: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .investigation-facts div {
+    display: grid;
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+    grid-template-columns: 1fr auto;
+    gap: var(--space-4);
+  }
+
+  .investigation-facts dt {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .investigation-facts dd {
+    margin: 0;
+    font-size: 0.82rem;
+    text-align: right;
+  }
+
+  .investigation-footer {
+    display: flex;
+    margin-top: var(--space-6);
+    color: var(--color-text-muted);
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .investigation-footer p {
+    margin: 0;
+  }
+
+  .investigation-footer ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    list-style: none;
+  }
+
+  .investigation-footer li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .swatch {
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 50%;
-    background: var(--color-signal);
-    box-shadow: 0 0 1rem rgb(255 90 54 / 55%);
-    animation: status-pulse 2s ease-in-out infinite;
   }
 
-  @keyframes status-pulse {
-    50% {
-      opacity: 0.35;
+  .digital {
+    background: var(--color-thread-digital);
+  }
+
+  .financial {
+    background: var(--color-thread-financial);
+  }
+
+  .physical {
+    background: var(--color-thread-physical);
+  }
+
+  .data {
+    background: var(--color-thread-data);
+  }
+
+  .method {
+    display: grid;
+    padding: clamp(6rem, 12vw, 11rem) var(--page-gutter);
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.85fr);
+    gap: clamp(4rem, 10vw, 10rem);
+  }
+
+  .method-heading h2 {
+    font-size: clamp(3rem, 6vw, 6rem);
+  }
+
+  .method-heading h2 span {
+    display: block;
+    color: var(--color-text-muted);
+  }
+
+  .principles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .principles li {
+    display: grid;
+    padding: var(--space-8) 0;
+    border-top: 1px solid var(--color-border);
+    grid-template-columns: 3rem 1fr;
+    gap: var(--space-6);
+  }
+
+  .principles li:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .principle-index {
+    padding-top: 0.2rem;
+    color: var(--color-signal);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+  }
+
+  .principle-copy h3 {
+    margin: 0 0 var(--space-3);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .principle-copy p {
+    max-width: 38rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .site-footer {
+    display: grid;
+    margin-bottom: var(--page-gutter);
+    padding: var(--space-8) var(--page-gutter);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .site-footer a {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .site-footer p {
+    margin: 0;
+    color: #9b9d99;
+  }
+
+  @media (max-width: 52rem) {
+    .hero {
+      min-height: auto;
+      grid-template-columns: 1fr;
+    }
+
+    .hero-register {
+      display: none;
+    }
+
+    .investigation-intro,
+    .method {
+      grid-template-columns: 1fr;
+    }
+
+    .investigation-copy {
+      max-width: 38rem;
+    }
+
+    .investigation-footer {
+      flex-direction: column;
+    }
+
+    .site-footer {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .hero {
+      padding-block: var(--space-24);
+    }
+
+    h1 {
+      font-size: clamp(3.5rem, 18vw, 5rem);
+    }
+
+    h1 span {
+      margin-left: 0;
+    }
+
+    .section-rail {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .investigation-footer ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
     }
   }
 </style>

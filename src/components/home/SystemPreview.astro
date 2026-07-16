@@ -1,0 +1,244 @@
+---
+const threads = [
+  {
+    id: "digital",
+    name: "Digital",
+    description:
+      "The browser, merchant platform, cart, pricing, tax, and inventory systems interpret the request.",
+    color: "var(--color-thread-digital)",
+  },
+  {
+    id: "financial",
+    name: "Financial",
+    description:
+      "Processors, card networks, and banks decide whether the transaction can proceed.",
+    color: "var(--color-thread-financial)",
+  },
+  {
+    id: "physical",
+    name: "Physical",
+    description:
+      "Inventory becomes allocation, picking, packing, transport, and human labor.",
+    color: "var(--color-thread-physical)",
+  },
+  {
+    id: "data",
+    name: "Data",
+    description:
+      "The purchase becomes analytics, attribution, customer history, and future recommendations.",
+    color: "var(--color-thread-data)",
+  },
+];
+---
+
+<section
+  class="system-preview"
+  aria-labelledby="system-preview-title"
+>
+  <header class="surface-action">
+    <p class="label">Surface action</p>
+
+    <h3 id="system-preview-title">
+      Buy now
+    </h3>
+
+    <p class="caption">One visible instruction</p>
+  </header>
+
+  <div class="underlay">
+    <p class="label">Underlying systems</p>
+
+    <div class="threads">
+      {
+        threads.map((thread) => (
+          <details
+            class="thread"
+            style={`--thread-color: ${thread.color}`}
+            open={thread.id === "digital"}
+          >
+            <summary>
+              <span class="track" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </span>
+
+              <span class="thread-name">{thread.name}</span>
+            </summary>
+
+            <p class="description">
+              {thread.description}
+            </p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .system-preview {
+    --preview-border: rgb(241 238 231 / 18%);
+    --preview-muted: #9b9d99;
+
+    display: grid;
+    min-height: 34rem;
+    overflow: hidden;
+    border: 1px solid var(--preview-border);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    grid-template-columns: minmax(13rem, 0.7fr) minmax(0, 2fr);
+  }
+
+  .surface-action,
+  .underlay {
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .surface-action {
+    display: flex;
+    border-right: 1px solid var(--preview-border);
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .label,
+  .caption {
+    margin: 0;
+    color: var(--preview-muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .surface-action h3 {
+    margin: var(--space-16) 0;
+    padding: 1.1rem var(--space-4);
+    border: 1px solid rgb(11 13 16 / 14%);
+    border-radius: 2px;
+    background: var(--color-paper);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 22%);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .underlay {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .threads {
+    margin-top: auto;
+    padding-top: var(--space-12);
+  }
+
+  .thread {
+    border-top: 1px solid var(--preview-border);
+  }
+
+  .thread:last-child {
+    border-bottom: 1px solid var(--preview-border);
+  }
+
+  summary {
+    display: grid;
+    padding: var(--space-6) 0;
+    color: var(--preview-muted);
+    cursor: pointer;
+    list-style: none;
+    grid-template-columns: minmax(5rem, 1fr) auto;
+    align-items: center;
+    gap: var(--space-6);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  .thread[open] summary {
+    color: var(--color-paper);
+  }
+
+  .track {
+    position: relative;
+    display: flex;
+    height: 1px;
+    background: var(--preview-border);
+    align-items: center;
+    justify-content: space-between;
+    transition:
+      background var(--duration-standard) var(--ease-out),
+      box-shadow var(--duration-standard) var(--ease-out);
+  }
+
+  .track span {
+    width: 0.48rem;
+    height: 0.48rem;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+    background: var(--color-ink);
+    transition:
+      background var(--duration-standard) var(--ease-out),
+      transform var(--duration-standard) var(--ease-out);
+  }
+
+  .thread[open] .track {
+    background: var(--thread-color);
+    box-shadow: 0 0 1.25rem var(--thread-color);
+  }
+
+  .thread[open] .track span {
+    background: var(--thread-color);
+    transform: scale(1.15);
+  }
+
+  .thread-name {
+    min-width: 6.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  .description {
+    max-width: 52ch;
+    margin: 0 0 var(--space-6);
+    color: #b7b8b4;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 46rem) {
+    .system-preview {
+      min-height: auto;
+      grid-template-columns: 1fr;
+    }
+
+    .surface-action {
+      min-height: 18rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--preview-border);
+    }
+
+    .underlay {
+      min-height: 28rem;
+    }
+
+    summary {
+      gap: var(--space-4);
+    }
+
+    .thread-name {
+      min-width: 5.5rem;
+    }
+  }
+</style>
