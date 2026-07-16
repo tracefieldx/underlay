@@ -4,8 +4,9 @@
   "description": "An interactive editorial atlas that makes invisible systems visible.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
   },
   "type": "module",
   "dependencies": {
@@ -14,5 +15,9 @@
   "allowScripts": {
     "esbuild@0.28.1": true
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "typescript": "^6.0.3"
+  }
 }
