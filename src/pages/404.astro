@@ -1,0 +1,289 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/foundation/SiteHeader.astro";
+
+const pageTitle = "Page not found — Underlay";
+const description =
+  "The requested layer could not be located in the Underlay atlas.";
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  theme="surface"
+  indexable={false}
+>
+  <SiteHeader />
+
+  <main id="main-content" class="not-found">
+    <div class="not-found__shell">
+      <section aria-labelledby="not-found-title">
+        <p class="eyebrow">404 / Unmapped path</p>
+
+        <h1 id="not-found-title">This layer isn’t on the map.</h1>
+
+        <p class="introduction">
+          The system received the request, but no published investigation
+          exists at this address.
+        </p>
+
+        <div class="actions">
+          <a class="primary-action" href="/">Return to the atlas</a>
+          <a href="/#investigations">Open Investigation 001</a>
+        </div>
+      </section>
+
+      <div class="system-map">
+        <div class="system-map__label">
+          <span>Route reconstruction</span>
+          <strong>Signal incomplete</strong>
+        </div>
+
+        <svg
+          viewBox="0 0 520 430"
+          role="img"
+          aria-labelledby="missing-map-title"
+        >
+          <title id="missing-map-title">
+            An incomplete system map ending at an unknown node
+          </title>
+
+          <path class="connection digital" d="M72 112L218 182" />
+          <path class="connection financial" d="M218 182L340 95" />
+          <path class="connection physical" d="M218 182L355 310" />
+          <path class="connection data" d="M72 330L218 182" />
+          <path class="connection missing" d="M355 310L455 214" />
+
+          <circle class="node digital" cx="72" cy="112" r="8" />
+          <circle class="node financial" cx="340" cy="95" r="8" />
+          <circle class="node physical" cx="355" cy="310" r="8" />
+          <circle class="node data" cx="72" cy="330" r="8" />
+          <circle class="signal" cx="218" cy="182" r="7" />
+
+          <g class="unknown">
+            <circle cx="455" cy="214" r="24" />
+            <text x="455" y="221" text-anchor="middle">?</text>
+          </g>
+        </svg>
+
+        <p>Expected destination / no corresponding record</p>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-height: calc(100svh - 4rem);
+    display: grid;
+    color: #0b0d10;
+    background: #f1eee7;
+  }
+
+  .not-found__shell {
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+    padding-block: clamp(4rem, 9vw, 8rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 0.82fr);
+    gap: clamp(3rem, 8vw, 8rem);
+    align-items: center;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: rgb(11 13 16 / 48%);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    max-width: 9ch;
+    margin: 1.2rem 0 1.8rem;
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 8vw, 7.5rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    text-wrap: balance;
+  }
+
+  .introduction {
+    max-width: 35rem;
+    margin: 0;
+    color: rgb(11 13 16 / 64%);
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.65;
+  }
+
+  .actions {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .actions a {
+    min-height: 3rem;
+    padding-inline: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    color: #0b0d10;
+    border: 1px solid rgb(11 13 16 / 28%);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .actions .primary-action {
+    color: #f1eee7;
+    background: #0b0d10;
+    border-color: #0b0d10;
+  }
+
+  .actions a:hover {
+    border-color: #ff5a36;
+  }
+
+  .actions a:focus-visible {
+    outline: 2px solid #ff5a36;
+    outline-offset: 0.25rem;
+  }
+
+  .system-map {
+    min-height: 34rem;
+    padding: 1.4rem;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    color: #f1eee7;
+    background:
+      linear-gradient(rgb(241 238 231 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(241 238 231 / 4%) 1px, transparent 1px),
+      #0b0d10;
+    background-size: 3rem 3rem;
+  }
+
+  .system-map__label {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .system-map__label span,
+  .system-map > p {
+    color: rgb(241 238 231 / 42%);
+  }
+
+  .system-map__label strong {
+    color: #ff5a36;
+    font-weight: 400;
+  }
+
+  .system-map svg {
+    width: 100%;
+    align-self: center;
+  }
+
+  .connection {
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .connection.digital {
+    stroke: #5687ff;
+  }
+
+  .connection.financial {
+    stroke: #d9ac4a;
+  }
+
+  .connection.physical {
+    stroke: #d96a45;
+  }
+
+  .connection.data {
+    stroke: #a584f3;
+  }
+
+  .connection.missing {
+    stroke: rgb(241 238 231 / 35%);
+    stroke-dasharray: 7 10;
+    animation: search-path 8s linear infinite;
+  }
+
+  .node {
+    fill: #0b0d10;
+    stroke-width: 2;
+  }
+
+  .node.digital {
+    stroke: #5687ff;
+  }
+
+  .node.financial {
+    stroke: #d9ac4a;
+  }
+
+  .node.physical {
+    stroke: #d96a45;
+  }
+
+  .node.data {
+    stroke: #a584f3;
+  }
+
+  .signal {
+    fill: #ff5a36;
+  }
+
+  .unknown circle {
+    fill: #15181c;
+    stroke: #ff5a36;
+    stroke-width: 2;
+  }
+
+  .unknown text {
+    fill: #f1eee7;
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+  }
+
+  .system-map > p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  @keyframes search-path {
+    to {
+      stroke-dashoffset: -68;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .not-found__shell {
+      width: min(100% - 1.25rem, 82rem);
+      grid-template-columns: 1fr;
+    }
+
+    .system-map {
+      min-height: 27rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .connection.missing {
+      animation: none;
+    }
+  }
+</style>

@@ -12,6 +12,7 @@ interface Props {
   openGraphType?: "website" | "article";
   socialImage?: string;
   socialImageAlt?: string;
+  indexable?: boolean;
 }
 
 const {
@@ -21,11 +22,13 @@ const {
   openGraphType = "website",
   socialImage = "/social-preview.png",
   socialImageAlt = "Underlay — an atlas of invisible systems.",
+  indexable = true,
 } = Astro.props;
 
-const canonicalUrl = Astro.site
-  ? new URL(Astro.url.pathname, Astro.site).toString()
-  : undefined;
+const canonicalUrl =
+  indexable && Astro.site
+    ? new URL(Astro.url.pathname, Astro.site).toString()
+    : undefined;
 
 const socialImageUrl =
   Astro.site && socialImage
@@ -46,7 +49,10 @@ const socialImageUrl =
 
     <meta name="description" content={description} />
     <meta name="author" content="Underlay" />
-    <meta name="robots" content="index, follow" />
+    <meta
+      name="robots"
+      content={indexable ? "index, follow" : "noindex, nofollow"}
+    />
     <meta name="generator" content={Astro.generator} />
     <meta
       name="color-scheme"
