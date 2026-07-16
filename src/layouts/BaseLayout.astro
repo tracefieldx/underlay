@@ -9,13 +9,28 @@ interface Props {
   title: string;
   description: string;
   theme?: "surface" | "underlay";
+  openGraphType?: "website" | "article";
+  socialImage?: string;
+  socialImageAlt?: string;
 }
 
 const {
   title,
   description,
   theme = "surface",
+  openGraphType = "website",
+  socialImage = "/social-preview.png",
+  socialImageAlt = "Underlay — an atlas of invisible systems.",
 } = Astro.props;
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : undefined;
+
+const socialImageUrl =
+  Astro.site && socialImage
+    ? new URL(socialImage, Astro.site).toString()
+    : undefined;
 ---
 
 <!doctype html>
@@ -26,13 +41,63 @@ const {
       name="viewport"
       content="width=device-width, initial-scale=1"
     />
+
+    <title>{title}</title>
+
     <meta name="description" content={description} />
+    <meta name="author" content="Underlay" />
+    <meta name="robots" content="index, follow" />
     <meta name="generator" content={Astro.generator} />
+    <meta
+      name="color-scheme"
+      content={theme === "surface" ? "light" : "dark"}
+    />
     <meta
       name="theme-color"
       content={theme === "surface" ? "#f1eee7" : "#0b0d10"}
     />
-    <title>{title}</title>
+
+    <link
+      rel="icon"
+      href="/favicon.svg?v=2"
+      type="image/svg+xml"
+      sizes="any"
+    />
+
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Underlay" />
+    <meta property="og:type" content={openGraphType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+
+    {
+      socialImageUrl && (
+        <>
+          <meta property="og:image" content={socialImageUrl} />
+          <meta property="og:image:alt" content={socialImageAlt} />
+        </>
+      )
+    }
+
+    <meta
+      name="twitter:card"
+      content={socialImageUrl ? "summary_large_image" : "summary"}
+    />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    {
+      socialImageUrl && (
+        <>
+          <meta name="twitter:image" content={socialImageUrl} />
+          <meta name="twitter:image:alt" content={socialImageAlt} />
+        </>
+      )
+    }
   </head>
 
   <body>

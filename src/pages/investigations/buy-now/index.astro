@@ -9,7 +9,7 @@ import SiteHeader from "../../../components/foundation/SiteHeader.astro";
 import OrderAssembly from "../../../components/investigation/OrderAssembly.astro";
 import PaymentAuthorization from "../../../components/investigation/PaymentAuthorization.astro";
 
-const pageTitle = "What Happens After You Click Buy Now? — Underlay";
+const pageTitle = "What happens after you click “Buy Now”? — Underlay";
 const description =
   "An interactive investigation into the systems activated by an ordinary online purchase.";
 
@@ -47,7 +47,12 @@ const signalSteps = [
 ];
 ---
 
-<BaseLayout title={pageTitle} description={description} theme="surface">
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  theme="surface"
+  openGraphType="article"
+>
   <SiteHeader />
 
   <main id="main-content" class="investigation">
