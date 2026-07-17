@@ -3,6 +3,7 @@
 # Underlay
 
 **The Invisible Systems Atlas**
+[View the live site →](https://underlay.pages.dev/)
 
 Underlay is an interactive editorial atlas that makes invisible systems visible. It traces the records, decisions, labor, infrastructure, and long-term consequences hidden beneath ordinary actions.
 
@@ -110,6 +111,6 @@ The investigation uses static generation, self-hosted assets, lightweight native
 
 ## Status
 
-The homepage, complete “Buy Now” investigation, responsive experience, accessibility pass, metadata, and error page are finished.
+Underlay is live at [underlay.pages.dev](https://underlay.pages.dev/).
 
-The next milestone is public deployment and production-domain validation.
+The homepage, complete “Buy Now” investigation, responsive experience, accessibility pass, production metadata, crawler resources, and custom error page are finished. Future work can expand the atlas with additional investigations.
