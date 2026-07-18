@@ -103,6 +103,9 @@ const chapters = [
 
     let activeChapter = "investigation-opening";
 
+    let revealFrame = 0;
+    let measurementFrame = 0;
+
     const moveActiveLinkIntoView = (
       activeLink: HTMLAnchorElement,
     ) => {
@@ -146,6 +149,19 @@ const chapters = [
       });
     };
 
+    const scheduleActiveLinkIntoView = (
+      activeLink: HTMLAnchorElement,
+    ) => {
+      window.cancelAnimationFrame(revealFrame);
+      window.cancelAnimationFrame(measurementFrame);
+
+      revealFrame = window.requestAnimationFrame(() => {
+        measurementFrame = window.requestAnimationFrame(() => {
+          moveActiveLinkIntoView(activeLink);
+        });
+      });
+    };
+
     const setActiveChapter = (id: string) => {
       if (activeChapter === id) return;
 
@@ -165,11 +181,7 @@ const chapters = [
       });
 
       if (activeLink) {
-        const linkToReveal = activeLink;
-
-        window.requestAnimationFrame(() => {
-          moveActiveLinkIntoView(linkToReveal);
-        });
+        scheduleActiveLinkIntoView(activeLink);
       }
     };
 
@@ -234,7 +246,7 @@ const chapters = [
         );
 
         if (activeLink) {
-          moveActiveLinkIntoView(activeLink);
+          scheduleActiveLinkIntoView(activeLink);
         }
       },
       { passive: true },
