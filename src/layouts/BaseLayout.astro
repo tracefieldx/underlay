@@ -3,6 +3,8 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource-variable/manrope/wght.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/600.css";
+import instrumentSerifWoff2 from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import manropeWoff2 from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 
 interface Props {
@@ -43,6 +45,21 @@ const socialImageUrl =
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1"
+    />
+
+    <link
+      rel="preload"
+      href={instrumentSerifWoff2}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href={manropeWoff2}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
     />
 
     <title>{title}</title>
