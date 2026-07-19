@@ -1,6 +1,6 @@
 {
   "name": "underlay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "An interactive editorial atlas that makes invisible systems visible.",
   "scripts": {
     "dev": "astro dev",

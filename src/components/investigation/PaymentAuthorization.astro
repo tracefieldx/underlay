@@ -28,7 +28,7 @@ const participants = [
     id: "issuer",
     number: "05",
     name: "Issuer",
-    role: "Returns an approval, decline, or request for another action.",
+    role: "Usually returns the authorization decision: approval or decline.",
   },
 ];
 ---
@@ -53,9 +53,10 @@ const participants = [
       </div>
 
       <p class="chapter-intro__lead">
-        For this fictional card payment, the merchant cannot approve its own
-        request. A message travels through financial intermediaries to an
-        institution capable of returning a decision.
+        For this fictional card payment, the merchant initiates an authorization
+        request. Financial intermediaries route it to the card issuer, which
+        usually returns the decision. In some cases, a card-network service may
+        respond on the issuer’s behalf.
       </p>
     </header>
 
@@ -216,9 +217,11 @@ const participants = [
       </div>
 
       <p>
-        One approved purchase can become several operational records:
-        inventory reservations, fulfillment work, receipts, notifications,
-        and sometimes multiple shipments.
+        Payment authorization does not by itself mean the merchant has accepted
+        the order for processing. In this model, an accepted order can trigger
+        several operational workstreams and records: inventory reservations,
+        fulfillment work, receipts, notifications, and sometimes multiple
+        shipments.
       </p>
     </footer>
   </div>
